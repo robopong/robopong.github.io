@@ -4,13 +4,16 @@ import '@fontsource-variable/space-grotesk'
 import './style.css'
 import { DemoButton, DisplayHeading, FaceCluster, Showcase, Wordmark } from './ui'
 import { MainNavigation, pages } from './Navigation'
+import { team, TeamProfile } from './Team'
 
 type Tab = { name: string; children?: Tab[] }
 const placeholders: Tab[] = [1, 2, 3].map(n => ({ name: `Subtab ${n}` }))
 
-function SubNavigation({ tabs, path, selected }: { tabs: Tab[]; path: string; selected: string }) {
+const tabSlug = (name: string) => name.toLowerCase().replaceAll(' ', '-')
+
+function SubNavigation({ tabs, path, selected }: { tabs: readonly Tab[]; path: string; selected: string }) {
   return <ul>{tabs.map(({ name, children }) => {
-    const route = `${path}/${name.toLowerCase().replaceAll(' ', '-')}`
+    const route = `${path}/${tabSlug(name)}`
     return <li key={name}>
       {children ? <details open={selected.startsWith(`${route}/`)}>
         <summary>{name}</summary>
@@ -20,16 +23,18 @@ function SubNavigation({ tabs, path, selected }: { tabs: Tab[]; path: string; se
   })}</ul>
 }
 
-function PageTemplate({ page, selected }: { page: string; selected: string }) {
+function PageTemplate({ page, subtab }: { page: string; subtab?: string }) {
   const path = `#/${page.toLowerCase()}`
-  const title = selected.split('/').pop()!.replaceAll('-', ' ')
+  const tabs = page === 'Team' ? team : placeholders
+  const active = tabs.find(tab => tabSlug(tab.name) === subtab) ?? tabs[0]
   return <main className="report">
     <Wordmark/>
     <DisplayHeading title={page}/>
     <nav aria-label="Subtabs">
-      <SubNavigation tabs={placeholders} path={path} selected={selected}/>
+      <SubNavigation tabs={tabs} path={path} selected={`${path}/${tabSlug(active.name)}`}/>
     </nav>
-    <section key={selected}><h2>{title}</h2></section>
+    {'bio' in active ? <TeamProfile key={active.name} member={active}/>
+      : <section key={active.name}><h2>{active.name}</h2></section>}
   </main>
 }
 
@@ -62,7 +67,7 @@ function PageShell() {
     <MainNavigation current="Design"/>
   </Showcase>
   return <div className={`shell ${page.toLowerCase()}`}>
-    {page ? <PageTemplate key={page} page={page} selected={subtab ? hash : `${hash}/subtab-1`}/> : <Home/>}
+    {page ? <PageTemplate key={page} page={page} subtab={subtab}/> : <Home/>}
     <MainNavigation current={page}/>
   </div>
 }

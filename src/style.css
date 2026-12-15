@@ -133,6 +133,13 @@ ul ul { padding-left: 1em; font-size: .85em }
 li { margin-bottom: .55em }
 section { grid-area: 3/2; height: 100%; overflow: auto; animation: fade .18s ease-out }
 h2 { font-size: 3vw; letter-spacing: -.04em; text-transform: capitalize }
+.team .report > .face { position: absolute; top: 5vh; right: 8vw }
+.team .report { grid-template-rows: 5vh auto minmax(0, 1fr); row-gap: 3vh }
+.team .report nav { font-size: min(2vw, 3.6vh) }
+.profile { max-width: 51vw; font-size: clamp(16px, 1.3vw, 22px); line-height: 1.45 }
+.profile h3 { margin: .85em 0 .35em; font-weight: 500 }
+.profile mark { padding: 0 .25em }
+.profile p { margin: 0 0 1em }
 @keyframes fade { from { opacity: 0 } }
 @keyframes wipe {
   from { clip-path: polygon(-40% 0,-40% 0,-40% 25%,-30% 25%,-30% 50%,-20% 50%,-20% 75%,-10% 75%,-10% 100%,-40% 100%) }

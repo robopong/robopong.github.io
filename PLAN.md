@@ -34,7 +34,7 @@ Keep the seven links below in order, on one line at the bottom of every page. Bl
 | Resources | Dark | Black | Mint |
 
 - Use a small top-left wordmark linking home. Put the oversized highlighted page title above the content area, to the right of a persistent vertical sidebar.
-- Give every page **Subtab 1**, **Subtab 2**, and **Subtab 3**. Highlight the selection and show only its heading in the otherwise empty content area. Support nested groups, collapsed by default.
+- Use three placeholder subtabs until page content is ready. Highlight the selection and support nested groups, collapsed by default.
 - Use shareable hash routes such as `/#/implementation/subtab-1`. Support direct visits, refresh, and browser back/forward.
 
 ## Design system
@@ -72,6 +72,11 @@ Show all variants and interaction states at `/#/components`, accessible by direc
 - [x] Check taller, slower arcs, more space above highlights and a gentler page wipe.
 - [x] Check smiley/ball colors: black on Introduction, dark green on Results, dark pink on Discussion.
 - [x] Check on-demand demo preview, direct Drive link and closing behavior.
+
+## Team profiles
+
+- [x] Replace Team placeholders with five named, linkable profiles in proposal order.
+- [x] Check distinct large pixel faces, grammar-edited proposal bios and individual contributions on desktop.
 
 ## Deployment
 
