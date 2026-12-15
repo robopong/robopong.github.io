@@ -70,7 +70,7 @@ Show all variants and interaction states at `/#/components`, accessible by direc
 
 - [x] Verify every face changes on hover, including wink → happy.
 - [x] Check taller, slower arcs, more space above highlights and a gentler page wipe.
-- [x] Check smiley/ball colors: bright mint on Introduction, dark green on Results, dark pink on Discussion.
+- [x] Check smiley/ball colors: black on Introduction, dark green on Results, dark pink on Discussion.
 - [x] Check on-demand demo preview, direct Drive link and closing behavior.
 
 ## Deployment

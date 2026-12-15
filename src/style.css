@@ -90,7 +90,7 @@ nav a:not([aria-current], :hover, :focus-visible) { opacity: .63 }
 }
 
 /* Page themes */
-.introduction { --bg: #ffdaeb; --accent: var(--yellow) }
+.introduction { --bg: #ffdaeb; --accent: var(--yellow); --smiley: black; --ball: black }
 .design { --bg: var(--mint); --block: var(--teal); --accent: var(--paper) }
 .implementation { --accent: var(--yellow) }
 .results { --bg: #f8ed89; --block: var(--teal); --accent: var(--pink) }
