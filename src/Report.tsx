@@ -1,3 +1,5 @@
+import { HardwareDesign } from './HardwareDesign'
+
 function DesignCriteria() {
   return <>
     <p>We adapted a lot of the success and design criteria from our original mini basketball proposal to our new project design.</p>
@@ -73,7 +75,10 @@ const software = <p>(c) Describe any software you wrote in detail. Illustrate wi
 export const design = [
   { name: 'Design and Success Criteria', content: <DesignCriteria/> },
   { name: 'Design Choices + Tradeoffs', target: 'perception' },
-  ...subsystems.map(name => ({ name, nested: true, content: name === 'Perception' ? <PerceptionChoices/> : choices })),
+  ...subsystems.map(name => ({
+    name, nested: true,
+    content: name === 'Perception' ? <PerceptionChoices/> : name === 'Hardware' ? <HardwareDesign/> : choices
+  })),
   { name: 'Evaluating Design Choices', content: <p>(d) How do these design choices impact how well the project meets design criteria that would be encountered in a real engineering application, such as robustness, durability, and efficiency?</p> },
 ]
 
