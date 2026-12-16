@@ -175,12 +175,33 @@ code { font-size: .9em }
   background: var(--paper);
 }
 .report-figure figcaption { margin-top: .35em }
+.report-figure-wide img { max-width: none; aspect-ratio: auto }
 .report-figure-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
   gap: .75em;
   margin-bottom: 1em;
 }
+.servo-connection {
+  max-width: 34em;
+  margin: 0 0 1em;
+  text-align: center;
+}
+.servo-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75em;
+}
+.servo-device {
+  border: 1px solid var(--accent);
+  padding: .5em;
+}
+.servo-device span { display: block }
+.servo-cable { padding: .35em 0; color: var(--accent) }
+.servo-cable span { display: block }
+.servo-connection ol { list-style: none; margin: 0; padding: 0 }
+.servo-connection li { margin: 0 }
+.servo-connection figcaption { margin-top: .75em; text-align: left }
 .report-comparison { width: 100%; border-collapse: collapse; margin-bottom: 1em }
 .report-comparison th, .report-comparison td {
   border-bottom: 1px solid currentColor;
