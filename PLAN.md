@@ -1,6 +1,6 @@
 # RoboPong website plan
 
-**Current milestone:** Desktop website scaffold for `robopong.github.io`. Report content and writing assignments are deferred.
+**Current milestone:** Report hierarchy, resources, design criteria and perception drafts.
 
 **Working agreement:** Before starting a substantial feature, add its scope and acceptance checks here. Update the checklist as work is verified, and record any decisions that change the plan.
 
@@ -29,13 +29,23 @@ Keep the seven links below in order, on one line at the bottom of every page. Bl
 | Design | Color Block | Mint / teal | Off-white |
 | Implementation | Dark | Black | Yellow |
 | Results | Color Block | Teal / yellow | Pink |
-| Discussion | Pastel | Off-white / pink | Pink |
+| Conclusion | Pastel | Off-white / pink | Pink |
 | Team | Color Block | Mint / off-white | Black |
 | Resources | Dark | Black | Mint |
 
 - Use a small top-left wordmark linking home. Put the oversized highlighted page title above the content area, to the right of a persistent vertical sidebar.
-- Use three placeholder subtabs until page content is ready. Highlight the selection and support nested groups, collapsed by default.
-- Use shareable hash routes such as `/#/implementation/subtab-1`. Support direct visits, refresh, and browser back/forward.
+- Use continuous sections for Results, distinct subtabs for Design, Implementation, Conclusion and Team, and standalone Introduction and Resources pages.
+- Use shareable hash routes such as `/#/implementation/perception`. Support direct visits, refresh, and browser back/forward.
+
+## Report hierarchy
+
+- [x] Check each Design tab opens independently at the top, including nested choices, and Results still scrolls.
+
+- [x] Verify section links, scroll highlights, nested Design choices, tabs and history on desktop.
+- [x] Draft Design Criteria and both Perception sections from the proposal and integrated code. Keep remaining unfinished sections as rubric prompts.
+- [x] Verify Resources links, unlinked GitHub and CAD entries, and README note.
+- [x] Check production build and local preview.
+- [x] Align sidebars with the title faces, expand the reading area and reduce Resources type. Use native scrollbars with accent colors where supported. Prefer reliable browser behavior over exact scrollbar styling.
 
 ## Design system
 

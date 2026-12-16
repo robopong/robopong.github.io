@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-export const pages = ['Introduction', 'Design', 'Implementation', 'Results', 'Discussion', 'Team', 'Resources']
+export const pages = ['Introduction', 'Design', 'Implementation', 'Results', 'Conclusion', 'Team', 'Resources']
 
 function PingPongBall({ target }: { target: number }) {
   const ref = useRef<HTMLSpanElement>(null)
