@@ -7,7 +7,8 @@ const designs = [
     alt: 'Robotiq Hand-E gripper with both parallel jaws open.',
     caption: 'Robotiq Hand-E with its stock jaws.',
     change: 'Gripped the ball between the two original Hand-E jaws.',
-    tradeoff: 'Simple to set up and open on command, with contact on two sides of the ball.'
+    pros: 'Quick to set up. The jaws open on command.',
+    cons: 'The two jaws leave the back of the ball unsupported during the forward swing.'
   },
   {
     name: 'Parallel jaws + backplate',
@@ -15,7 +16,8 @@ const designs = [
     alt: 'Side-view CAD render of the Hand-E with a blue plate behind the orange ball.',
     caption: 'Rear support behind the ball.',
     change: 'Added a plate behind the ball to support it during the forward swing.',
-    tradeoff: 'Added a third contact surface while keeping the stock jaws and their opening motion.'
+    pros: 'Adds rear support while retaining the stock jaw mechanism.',
+    cons: 'The backplate is fixed, so its contact position cannot be adjusted during the throw.'
   },
   {
     name: 'Cup-and-bridge',
@@ -23,7 +25,8 @@ const designs = [
     alt: 'CAD render of a shallow circular cup between two slide-on mounting points.',
     caption: 'Shallow cup on a slide-on bridge.',
     change: 'Used a slide-on bridge with a shallow spherical cup that seated the ball at the center.',
-    tradeoff: 'Easy to load, with retention and release dependent on arm orientation and motion.'
+    pros: 'Easy to load and centers the ball in the cup.',
+    cons: 'The shallow cup relies on arm orientation and motion to retain and release the ball.'
   },
   {
     name: 'Curved launcher',
@@ -31,7 +34,8 @@ const designs = [
     alt: 'CAD render of an orange ball inside a curved blue launch track.',
     caption: 'Curved track guides the rolling ball.',
     change: 'Used a curved track to guide the ball as it rolled out during the swing.',
-    tradeoff: 'The track guided the exit direction, while the ball’s motion along it determined the release timing.'
+    pros: 'The curved track guides the ball’s exit direction.',
+    cons: 'The ball releases when it rolls off the track, so release timing depends on the swing.'
   },
   {
     name: 'Custom three-finger gripper',
@@ -39,7 +43,8 @@ const designs = [
     alt: 'CAD render of the assembled three-finger gripper holding an orange ball.',
     caption: 'Three independently driven fingers.',
     change: 'Used three independently driven fingers, with a rear finger supporting the ball during the swing.',
-    tradeoff: 'Gave us adjustable finger positions and a commanded release, with a custom mount, power, wiring, and calibration.'
+    pros: 'Rear support, independently adjustable fingers, and commanded release.',
+    cons: 'Requires a custom mount, external servo power, and separate calibration for the fingers and throw range.'
   }
 ]
 
@@ -51,7 +56,7 @@ export function HardwareDesign() {
         key={name} src={image} alt={alt} caption={<><strong>{name}</strong><br/>{caption}</>}/>)}
     </div>
     <ReportComparison label="Gripper design iterations and tradeoffs"
-      columns={['Design', 'What we changed', 'Tradeoff']} rows={designs}/>
+      columns={['Design', 'What we changed', 'Pros', 'Cons']} rows={designs}/>
     <h3>Final Gripper Design</h3>
     <p>The two side fingers hold the ball, while the rear finger supports it during the forward swing. Each finger mounts directly to its own servo, so we can tune its position independently.</p>
     <ReportFigure

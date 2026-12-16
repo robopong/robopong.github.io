@@ -1,4 +1,5 @@
 import { HardwareDesign } from './HardwareDesign'
+import { HardwareImplementation } from './HardwareImplementation'
 
 function DesignCriteria() {
   return <>
@@ -87,18 +88,49 @@ export const implementation = [
   { name: 'Perception', content: <PerceptionImplementation/> },
   { name: 'Trajectory Planning', content: software },
   { name: 'Reinforcement Learning', content: software },
-  { name: 'Hardware', content: <>
-    <p>(a) Describe any hardware you used or built. Illustrate with pictures and diagrams.</p>
-    <p>(b) What parts did you use to build your solution?</p>
-  </> },
+  { name: 'Hardware', content: <HardwareImplementation/> },
 ]
 
-export const results = [...subsystems.slice(0, 3), 'Full Stack', 'Initial Custom Gripper Tests'].map(name => ({
-  name, content: <>
-    <p>(a) How well did your project work? What tasks did it perform?</p>
-    <p>(b) Illustrate with pictures{name === 'Full Stack' && ' and at least one video'}.</p>
-  </>,
-}))
+const customGripperTrials = [
+  { setting: '0.90 m', range: '0.99 m', difference: '+0.09 m', folder: '1ojr8S2Eiy7v12TZ4NsOZO3J8V-CqVVMJ' },
+  { setting: '1.20 m', range: '1.48 m', difference: '+0.28 m', folder: '12bspK0PTYV0iWQBadRau-5n6GWqtBFdt' },
+  { setting: '1.50 m', range: '1.96 m', difference: '+0.46 m', folder: '1tL9sgs1zoADOnmmq9u8OQDiYzqmbEWug' },
+]
+
+export const results = [
+  ...[...subsystems.slice(0, 3), 'Full Stack'].map(name => ({
+    name, content: <>
+      <p>(a) How well did your project work? What tasks did it perform?</p>
+      <p>(b) Illustrate with pictures{name === 'Full Stack' && ' and at least one video'}.</p>
+    </>,
+  })),
+  { name: 'Initial Custom Gripper Tests', content: <>
+    <p>We reused three throw settings calibrated for the parallel-jaw gripper and ran 10 trials per setting with the custom three-finger gripper. Across the 30 trials, the three-finger gripper produced repeatable throws of a 40 mm ping-pong ball and exceeded the original calibrated distance at all three settings.</p>
+    <table className="report-comparison" aria-label="Custom gripper throw ranges compared with parallel-jaw settings">
+      <thead>
+        <tr>
+          <th scope="col">Parallel-jaw setting</th>
+          <th scope="col">Measured three-finger range</th>
+          <th scope="col">Range increase</th>
+          <th scope="col">Trial videos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {customGripperTrials.map(({ setting, range, difference, folder }) => (
+          <tr key={setting}>
+            <th scope="row">{setting}</th>
+            <td>{range}</td>
+            <td>{difference}</td>
+            <td><a href={`https://drive.google.com/drive/folders/${folder}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch 10 trials at ${range} on Google Drive`}>10 trials ↗</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <h3>Effect on the throw trajectory</h3>
+    <p>The existing arm motion sent the ball 9 to 46 cm beyond the parallel-jaw calibration, with the largest difference at the farthest setting. That shifted where the ball landed relative to the target cup, so the three-finger gripper needed its own range calibration.</p>
+    <p>One possible explanation is that the independently driven fingers could apply more torque while the rear finger supported the ball through the swing. This may have changed the ball’s release speed or angle. These trials measured range, so they could not isolate the effect of torque.</p>
+  </> },
+]
 
 export const conclusion = [
   { name: 'Discussion', content: <p>(a) Discuss your results. How well did your finished solution meet your design criteria?</p> },
