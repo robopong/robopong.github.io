@@ -165,6 +165,29 @@ code { font-size: .9em }
 .profile h3 { margin: .85em 0 .35em; font-weight: 500 }
 .profile mark { padding: 0 .25em }
 .report p { margin: 0 0 1em }
+.report-figure { margin: 0 0 1em }
+.report-figure img {
+  display: block;
+  width: 100%;
+  max-width: 28em;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  background: var(--paper);
+}
+.report-figure figcaption { margin-top: .35em }
+.report-figure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  gap: .75em;
+  margin-bottom: 1em;
+}
+.report-comparison { width: 100%; border-collapse: collapse; margin-bottom: 1em }
+.report-comparison th, .report-comparison td {
+  border-bottom: 1px solid currentColor;
+  padding: .45em .5em .45em 0;
+  text-align: left;
+  vertical-align: top;
+}
 @keyframes fade { from { opacity: 0 } }
 @keyframes wipe {
   from { clip-path: polygon(-40% 0,-40% 0,-40% 25%,-30% 25%,-30% 50%,-20% 50%,-20% 75%,-10% 75%,-10% 100%,-40% 100%) }
