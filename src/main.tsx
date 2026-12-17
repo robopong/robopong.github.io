@@ -25,12 +25,40 @@ function SubNavigation({ tabs, path, selected }: { tabs: readonly Tab[]; path: s
 }
 
 function Introduction() {
-  return <section>
-    <p>(a) Describe the end goal of your project.</p>
-    <p>(b) Why is this an interesting project? What interesting problems do you need to solve to make your solution work?</p>
-    <p>(c) In what real-world robotics applications could the work from your project be useful?</p>
-    <p>(d) Take this space to explain how the pieces of the project fit together at a high level and what the significance of it is.</p>
-    <p>(e) What was our original project idea, and why did we switch from shooting miniature basketballs into a hoop to throwing ping-pong balls into cups?</p>
+  return <section className="continuous">
+    <p><strong>Can a robot land a ping-pong ball in a cup between two calibrated distances?</strong> RoboPong uses a wrist camera to locate a 92 mm cup, turns the UR7e toward it, and interpolates between swings calibrated every 10 cm from 0.80 to 1.70 m.</p>
+    <p><strong>In simulation, we hit 16 of 16 held-out cups</strong> with a median miss distance of 0.87 cm. The interpolated swing alone achieved this result, giving us a baseline for testing learned corrections.</p>
+    <p>We started with miniature basketball. Switching to a 40 mm ping-pong ball put release precision at the center of the project. The ball weighs very little for its size, so drag slows it quickly. Uneven finger contact can also impart <a href="https://open.library.ubc.ca/media/download/pdf/51869/1.0107239/1">spin that curves its flight</a>.</p>
+    <p><strong>On hardware, the gripper changed the range.</strong> In <a href="#/results/initial-custom-gripper-tests">30 physical throws</a>, our three-finger gripper sent the ball 9–46 cm farther than the parallel-jaw settings predicted. A new gripper needed its own calibration.</p>
+    <h3>Related work</h3>
+    <p>Throwing can extend a sorting robot’s reach. Our project focuses on a narrower question of placement accuracy with one lightweight object. These hardware studies use different targets and scoring rules.</p>
+    <div role="region" aria-label="Related work comparison" tabIndex={0} style={{ overflowX: 'auto' }}>
+      <table className="report-comparison" style={{ minWidth: '32em' }}>
+        <thead>
+          <tr><th scope="col">Project</th><th scope="col">Method</th><th scope="col">Distance</th><th scope="col">Hardware result</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="https://sites.google.com/berkeley.edu/toss2/results">Berkeley TOSS2</a></th>
+            <td>Vision-guided UR7e playing catch with a ping-pong ball</td>
+            <td>Unreported</td>
+            <td>Early release and short arcs. No hit rate reported.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://arxiv.org/pdf/1903.11239">TossingBot</a></th>
+            <td>Learned corrections to release speed</td>
+            <td>Beyond arm reach</td>
+            <td>85% into bins across mixed objects, including ping-pong balls</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://tams.informatik.uni-hamburg.de/publications/2026/MSc_Lukas_Sommerhalder.pdf#page=62">Sommerhalder</a></th>
+            <td>UR5 swings designed to tolerate release delays</td>
+            <td>1.65–2.02 m horizontally</td>
+            <td>159/160 (99.4%) into cups with golf and tennis balls</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 }
 
