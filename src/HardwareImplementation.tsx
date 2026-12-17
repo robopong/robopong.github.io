@@ -72,6 +72,7 @@ export function HardwareImplementation() {
   return <>
     <h3>1. Gripper parts</h3>
     <p>The gripper uses one printed wrist plate and three direct-drive finger modules. Each module contains one servo, one cradle, two retaining bars, and one finger.</p>
+    <p>Download the STL for each printed part and the full gripper assembly under <a href="#/resources">Resources</a>.</p>
     <div className="report-figure-grid">
       {parts.map(({ name, image, description }) => <ReportFigure key={name} src={image}
         alt={`CAD view of ${name}.`} caption={<><strong>{name}</strong><br/>{description}</>}/>)}
