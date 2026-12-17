@@ -26,7 +26,7 @@ function SubNavigation({ tabs, path, selected }: { tabs: readonly Tab[]; path: s
 
 function Introduction() {
   return <section className="continuous">
-    <p>We developed RoboPong in simulation and transferred the throwing motion to a UR7e robot arm. A wrist-mounted depth camera locates the cup, and the arm turns toward it. The planner interpolates between calibrated swings for targets 0.80–1.70 m away. The gripper holds the ball in a repeatable position and releases it during the swing. To reduce landing error, we also trained a reinforcement learning policy to predict small corrections (residuals) to the planned joint trajectories.</p>
+    <p>We developed RoboPong in simulation and transferred the throwing motion to a UR7e robot arm. A wrist-mounted depth camera locates the cup, and the arm turns toward it. The planner interpolates between calibrated swings for floor targets 0.80–1.70 m away at horizontal angles from −8° to +12°. The gripper holds the ball in a repeatable position and releases it during the swing. To reduce landing error, we also trained a reinforcement learning policy to predict small corrections (residuals) to the planned joint trajectories. We also explored 3D throws in simulation by varying the target height as well as its horizontal position.</p>
     <h3>Two gripper designs</h3>
     <p>We threw ping-pong balls with both a Robotiq Hand-E parallel-jaw gripper and a <a href="#/results/initial-custom-gripper-tests">custom three-finger gripper</a> our team designed and built. Testing both on the same UR7e let us compare how each design affected the ball’s release and range.</p>
     <h3>Why accurate throwing matters</h3>
