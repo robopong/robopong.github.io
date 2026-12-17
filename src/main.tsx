@@ -26,10 +26,13 @@ function SubNavigation({ tabs, path, selected }: { tabs: readonly Tab[]; path: s
 
 function Introduction() {
   return <section className="continuous">
-    <p>We developed RoboPong in simulation and transferred the throwing motion to a UR7e robot arm. A wrist-mounted depth camera locates the cup, and the arm turns toward it. The planner interpolates between swings calibrated every 10 cm over a range of 0.80–1.70 m. The gripper holds the ball in a repeatable position and releases it during the swing. To reduce landing error, we also trained a reinforcement learning policy to predict small corrections (residuals) to the planned joint trajectories.</p>
+    <p>We developed RoboPong in simulation and transferred the throwing motion to a UR7e robot arm. A wrist-mounted depth camera locates the cup, and the arm turns toward it. The planner interpolates between calibrated swings for targets 0.80–1.70 m away. The gripper holds the ball in a repeatable position and releases it during the swing. To reduce landing error, we also trained a reinforcement learning policy to predict small corrections (residuals) to the planned joint trajectories.</p>
+    <h3>Two gripper designs</h3>
+    <p>We threw ping-pong balls with both a Robotiq Hand-E parallel-jaw gripper and a <a href="#/results/initial-custom-gripper-tests">custom three-finger gripper</a> our team designed and built. Testing both on the same UR7e let us compare how each design affected the ball’s release and range.</p>
     <h3>Why accurate throwing matters</h3>
     <p>In a sorting cell, a robot can release an object toward a distant bin and start its next pick while the object is still in flight. This can shorten each cycle and extend the robot’s sorting area beyond its reach. A missed throw can erase that time saving if someone has to recover or re-sort the item.</p>
-    <p>A 40 mm ball passing through a 92 mm cup opening has just 26 mm of clearance on each side when centered. Air resistance slows the lightweight ball, and <a href="https://open.library.ubc.ca/media/download/pdf/51869/1.0107239/1">spin can bend its path</a>. Our <a href="#/results/initial-custom-gripper-tests">30 hardware trials</a> showed that changing grippers shifted the range by 9–46 cm. For sorting, we could calibrate throws for each class of part and learn corrections for differences in grip and flight.</p>
+    <p>A standard ping-pong ball is <a href="https://db.ittf.com/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf#page=39">40 mm across and weighs just 2.7 g</a>. Its large area relative to its mass means <a href="https://arxiv.org/pdf/1903.11239#page=2">drag can sharply reduce its forward speed</a>, bringing it down well short of a gravity-only prediction. With just 26 mm of clearance on either side of a centered ball in a 92 mm cup, even a small range error can cause a miss.</p>
+    <p>For a sorting robot, we could calibrate a baseline throw for each type of part and use residual learning to compensate for differences in grip and flight.</p>
     <h3>Related work</h3>
     <p>In 2025, students in our UC Berkeley EECS C106A/206A course attempted a similar UR7e ping-pong throw in TOSS2. The studies below used different projectiles and targets, so their results are not directly comparable.</p>
     <div role="region" aria-label="Related work comparison" tabIndex={0} style={{ overflowX: 'auto' }}>
@@ -47,7 +50,7 @@ function Introduction() {
           <tr>
             <th scope="row"><a href="https://arxiv.org/pdf/1903.11239">TossingBot</a></th>
             <td>Learned corrections to release speed</td>
-            <td>Beyond arm reach</td>
+            <td><a href="https://spectrum.ieee.org/google-teaches-robot-to-toss-bananas-better-than-you-do">≈2 m</a> to farthest bin</td>
             <td>85% into bins across mixed objects, including ping-pong balls</td>
           </tr>
           <tr>
