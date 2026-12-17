@@ -26,12 +26,12 @@ function SubNavigation({ tabs, path, selected }: { tabs: readonly Tab[]; path: s
 
 function Introduction() {
   return <section className="continuous">
-    <p><strong>Can a robot land a ping-pong ball in a cup between two calibrated distances?</strong> RoboPong uses a wrist camera to locate a 92 mm cup, turns the UR7e toward it, and interpolates between swings calibrated every 10 cm from 0.80 to 1.70 m.</p>
-    <p><strong>In simulation, we hit 16 of 16 held-out cups</strong> with a median miss distance of 0.87 cm. The interpolated swing alone achieved this result, giving us a baseline for testing learned corrections.</p>
-    <p>We started with miniature basketball. Switching to a 40 mm ping-pong ball put release precision at the center of the project. The ball weighs very little for its size, so drag slows it quickly. Uneven finger contact can also impart <a href="https://open.library.ubc.ca/media/download/pdf/51869/1.0107239/1">spin that curves its flight</a>.</p>
-    <p><strong>On hardware, the gripper changed the range.</strong> In <a href="#/results/initial-custom-gripper-tests">30 physical throws</a>, our three-finger gripper sent the ball 9–46 cm farther than the parallel-jaw settings predicted. A new gripper needed its own calibration.</p>
+    <p>We developed RoboPong in simulation and transferred the throwing motion to a UR7e robot arm. A wrist-mounted depth camera locates the cup, and the arm turns toward it. The planner interpolates between swings calibrated every 10 cm over a range of 0.80–1.70 m. The gripper holds the ball in a repeatable position and releases it during the swing. To reduce landing error, we also trained a reinforcement learning policy to predict small corrections (residuals) to the planned joint trajectories.</p>
+    <h3>Why accurate throwing matters</h3>
+    <p>In a sorting cell, a robot can release an object toward a distant bin and start its next pick while the object is still in flight. This can shorten each cycle and extend the robot’s sorting area beyond its reach. A missed throw can erase that time saving if someone has to recover or re-sort the item.</p>
+    <p>A 40 mm ball passing through a 92 mm cup opening has just 26 mm of clearance on each side when centered. Air resistance slows the lightweight ball, and <a href="https://open.library.ubc.ca/media/download/pdf/51869/1.0107239/1">spin can bend its path</a>. Our <a href="#/results/initial-custom-gripper-tests">30 hardware trials</a> showed that changing grippers shifted the range by 9–46 cm. For sorting, we could calibrate throws for each class of part and learn corrections for differences in grip and flight.</p>
     <h3>Related work</h3>
-    <p>Throwing can extend a sorting robot’s reach. Our project focuses on a narrower question of placement accuracy with one lightweight object. These hardware studies use different targets and scoring rules.</p>
+    <p>In 2025, students in our UC Berkeley EECS C106A/206A course attempted a similar UR7e ping-pong throw in TOSS2. The studies below used different projectiles and targets, so their results are not directly comparable.</p>
     <div role="region" aria-label="Related work comparison" tabIndex={0} style={{ overflowX: 'auto' }}>
       <table className="report-comparison" style={{ minWidth: '32em' }}>
         <thead>
@@ -40,9 +40,9 @@ function Introduction() {
         <tbody>
           <tr>
             <th scope="row"><a href="https://sites.google.com/berkeley.edu/toss2/results">Berkeley TOSS2</a></th>
-            <td>Vision-guided UR7e playing catch with a ping-pong ball</td>
+            <td>Vision-guided throws to a human catcher</td>
             <td>Unreported</td>
-            <td>Early release and short arcs. No hit rate reported.</td>
+            <td>No reported success with a throw to the catcher</td>
           </tr>
           <tr>
             <th scope="row"><a href="https://arxiv.org/pdf/1903.11239">TossingBot</a></th>
@@ -54,7 +54,7 @@ function Introduction() {
             <th scope="row"><a href="https://tams.informatik.uni-hamburg.de/publications/2026/MSc_Lukas_Sommerhalder.pdf#page=62">Sommerhalder</a></th>
             <td>UR5 swings designed to tolerate release delays</td>
             <td>1.65–2.02 m horizontally</td>
-            <td>159/160 (99.4%) into cups with golf and tennis balls</td>
+            <td>159/160 (99.4%) into cups with golf and tennis balls only. No ping-pong balls were tested in these trials.</td>
           </tr>
         </tbody>
       </table>
