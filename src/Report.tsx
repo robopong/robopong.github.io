@@ -3,7 +3,6 @@ import { HardwareImplementation } from './HardwareImplementation'
 
 function DesignCriteria() {
   return <>
-    <p>We adapted a lot of the success and design criteria from our original mini basketball proposal to our new project design.</p>
     <p><strong>Our minimum success criteria were:</strong></p>
     <ol>
       <li>Demonstrate reliable gripping and release of the ping-pong ball.</li>
