@@ -105,7 +105,8 @@ export const results = [
     </>,
   })),
   { name: 'Initial Custom Gripper Tests', content: <>
-    <p>We reused three throw settings calibrated for the parallel-jaw gripper and ran 10 trials per setting with the custom three-finger gripper. Across the 30 trials, the three-finger gripper produced repeatable throws of a 40 mm ping-pong ball and exceeded the original calibrated distance at all three settings.</p>
+    <p>We reused three throw settings calibrated for the parallel-jaw gripper and tested each one with the custom three-finger gripper using a 40 mm ping-pong ball. At each setting, we held the commanded distance fixed for all 10 throws, for a total of 30 attempts. Each linked folder contains all 10 videos for that setting, so readers can compare where the ball landed across repeated throws.</p>
+    <p>The table compares the measured three-finger range with the original parallel-jaw setting. The ball traveled farther at all three settings.</p>
     <table className="report-comparison" aria-label="Custom gripper throw ranges compared with parallel-jaw settings">
       <thead>
         <tr>
@@ -138,13 +139,30 @@ export const conclusion = [
   { name: 'Future Work', content: <p>(c) Does your solution have any flaws or hacks? What improvements would you make if you had additional time?</p> },
 ]
 
+const gripperPartDownloads = [
+  { name: 'DD01 wrist mounting plate', quantity: 1, url: new URL('./assets/gripper-stls/DD01_U_Mount_Base_R3_PRINT_1.stl', import.meta.url).href },
+  { name: 'DD02 servo cradle', quantity: 3, url: new URL('./assets/gripper-stls/DD02_Snug_U_Mount_R8_PRINT_3.stl', import.meta.url).href },
+  { name: 'DD03 upper retaining bar', quantity: 3, url: new URL('./assets/gripper-stls/DD03_Upper_End_Bar_R4_PRINT_3.stl', import.meta.url).href },
+  { name: 'DD03 lower retaining bar', quantity: 3, url: new URL('./assets/gripper-stls/DD03_Lower_U_26mm_R6_PRINT_3.stl', import.meta.url).href },
+  { name: 'DD04 reinforced finger', quantity: 3, url: new URL('./assets/gripper-stls/DD04_Hub_Reinforced_7mm_Finger.stl', import.meta.url).href },
+]
+
+const gripperAssemblyDownload = new URL('./assets/gripper-stls/RoboPong_Gripper_Assembly_REFERENCE.stl', import.meta.url).href
+
 export function Resources() {
   return <section>
     <ul>
       <li>GitHub Repository <small>Please view README for links to specific launch and config files</small></li>
-      <li>CAD Models</li>
       <li><a href="https://docs.google.com/spreadsheets/d/1S8JSjyWpe6aQU66Ei6USpGrREdVZ5F5-tqGGKEfY-u0/edit?usp=sharing">Experimental Data ↗</a></li>
       <li><a href="https://drive.google.com/drive/folders/1uPyHDSDvRp9ArlpC6Abb50vLvXl0tql2?usp=sharing">Photos and Videos ↗</a></li>
+    </ul>
+    <h3>CAD Models</h3>
+    <p>The gripper STL files use millimeters. The quantities below are for one gripper.</p>
+    <ul>
+      {gripperPartDownloads.map(({ name, quantity, url }) => (
+        <li key={name}><a href={url} download={`${name}.stl`}>{name} (.stl)</a> · Print {quantity}</li>
+      ))}
+      <li><a href={gripperAssemblyDownload} download="RoboPong_Gripper_Assembly_REFERENCE.stl">Full gripper assembly (.stl)</a> · Assembly reference only</li>
     </ul>
   </section>
 }
