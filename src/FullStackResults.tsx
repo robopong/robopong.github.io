@@ -1,8 +1,8 @@
 import { ReportFigure } from './ReportMedia'
+import { DemoButton } from './ui'
 import './FullStackResults.css'
 
 const media = {
-  video: new URL('./assets/full-stack/demo.mp4', import.meta.url).href,
   perception: new URL('./assets/full-stack/perception.webp', import.meta.url).href,
   pickup: new URL('./assets/full-stack/pickup.webp', import.meta.url).href,
   throwing: new URL('./assets/full-stack/throw.webp', import.meta.url).href,
@@ -34,10 +34,7 @@ export function FullStackResults() {
     </ul>
 
     <figure className="report-figure full-stack-demo">
-      <video controls playsInline preload="metadata" poster={media.throwing} aria-label="RoboPong full stack demonstration">
-        <source src={media.video} type="video/mp4"/>
-        Your browser does not support embedded video. <a href={media.video}>Open the demo video.</a>
-      </video>
+      <DemoButton/>
       <figcaption>Full stack demonstration, from target localization and ball retrieval to throws at varying target positions and marker orientations.</figcaption>
     </figure>
 

@@ -27,15 +27,6 @@
   margin-bottom: 1em;
 }
 .full-stack-results .full-stack-demo {
-  max-width: min(21em, 39.34vh);
   margin-inline: auto;
   text-align: center;
-}
-.full-stack-results .full-stack-demo video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 480/854;
-  object-fit: contain;
-  background: transparent;
 }
