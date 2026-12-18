@@ -63,7 +63,7 @@ export function PerceptionResults() {
       </tbody>
     </table>
     <p>We checked estimated distances against a measuring tape and found that the factory intrinsics better agreed with the reference measurements. We therefore retained the factory values for the subsequent survey. Recalibration was a useful diagnostic step, not an accuracy improvement we adopted.</p>
-    <p>Calibration media: <a href="https://drive.google.com/drive/folders/1sNE0YTHgs4jCN4enYemjIMN6xNwCZTX0" target="_blank" rel="noopener noreferrer">checkerboard image and calibration video folder</a></p>
+    <p><a href="https://drive.google.com/drive/folders/17eRIRWJToMw6EbVOPsEz1skviWJ6vhQ5" target="_blank" rel="noopener noreferrer">Calibration media</a></p>
 
     <h3>Workspace characterization: hexagonal board</h3>
     <p>Measuring floor markers by hand made it difficult to distinguish perception errors from measurement errors. To characterize the later perception system more systematically, we used a rigid hexagonal board with a side length of 351.5 mm, five 49.5 mm ArUco markers around its edges, and a 48.4 mm marker near its center, representative of our cup markers.</p>
