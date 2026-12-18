@@ -2,10 +2,16 @@
 .full-stack-results .full-stack-stills {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
   gap: .75em;
-  max-width: 33em;
+  width: 100%;
+  justify-items: center;
   margin-bottom: 1em;
 }
-.full-stack-results .full-stack-stills figure { margin: 0 }
+.full-stack-results .full-stack-stills figure {
+  margin: 0;
+  width: 100%;
+  max-width: 12em;
+  text-align: center;
+}
 .full-stack-results .full-stack-stills img {
   width: 100%;
   max-width: none;
@@ -20,7 +26,11 @@
   padding-left: 1.25em;
   margin-bottom: 1em;
 }
-.full-stack-results .full-stack-demo { max-width: min(21em, 39.34vh) }
+.full-stack-results .full-stack-demo {
+  max-width: min(21em, 39.34vh);
+  margin-inline: auto;
+  text-align: center;
+}
 .full-stack-results .full-stack-demo video {
   display: block;
   width: 100%;
