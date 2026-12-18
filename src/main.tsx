@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/space-grotesk'
 import './style.css'
@@ -67,36 +67,13 @@ function Introduction() {
 
 type PageProps = { page: string; subtab?: string }
 
-function Results({ subtab }: { subtab?: string }) {
-  const panel = useRef<HTMLElement>(null)
-  const [current, setCurrent] = useState('')
-
-  useLayoutEffect(() => {
-    const target = document.getElementById(`/results/${subtab}`) ?? panel.current!.firstElementChild!
-    target.scrollIntoView()
-    setCurrent(target.id)
-  }, [subtab])
-
-  return <>
-    <nav aria-label="Sections">
-      <SubNavigation tabs={results} path="#/results" selected={`#${current}`}/>
-    </nav>
-    <section ref={panel} className="continuous" onScroll={({ currentTarget }) => {
-      const top = currentTarget.getBoundingClientRect().top
-      const visible = Array.from(currentTarget.children).filter(item => item.getBoundingClientRect().top <= top + 2)
-      if (visible.length) setCurrent(visible[visible.length - 1].id)
-    }}>
-      {results.map(item => <article key={item.name} id={`/results/${tabSlug(item.name)}`}>
-        <h2>{item.name}</h2>
-        {item.content}
-      </article>)}
-    </section>
-  </>
-}
-
 function TabbedContent({ page, subtab }: PageProps) {
   const path = `#/${page.toLowerCase()}`
-  const tabs = page === 'Design' ? design : page === 'Team' ? team : page === 'Implementation' ? implementation : conclusion
+  const tabs = page === 'Design' ? design
+    : page === 'Team' ? team
+    : page === 'Implementation' ? implementation
+    : page === 'Results' ? results
+    : conclusion
   const selected = tabs.find(tab => tabSlug(tab.name) === subtab) ?? tabs[0]
   const active = 'target' in selected && selected.target
     ? tabs.find(tab => tabSlug(tab.name) === selected.target)!
@@ -116,7 +93,6 @@ function PageTemplate({ page, subtab }: PageProps) {
     <DisplayHeading title={page}/>
     {page === 'Introduction' ? <Introduction/>
       : page === 'Resources' ? <Resources/>
-      : page === 'Results' ? <Results subtab={subtab}/>
       : <TabbedContent page={page} subtab={subtab}/>}
   </main>
 }

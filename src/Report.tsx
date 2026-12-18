@@ -1,5 +1,6 @@
 import { HardwareDesign } from './HardwareDesign'
 import { HardwareImplementation } from './HardwareImplementation'
+import { PerceptionImplementation } from './PerceptionImplementation'
 
 function DesignCriteria() {
   return <>
@@ -41,26 +42,46 @@ function DesignCriteria() {
 
 function PerceptionChoices() {
   return <>
-    <p><strong>How do we tell identical cups apart?</strong> We originally planned to detect a hoop by its color, shape and depth. With several identical cups, finding a rim still leaves us with a second problem: which cup did we ask for? We gave each cup an ArUco marker. Its ID identifies the cup, and its four corners give us a square of known size for estimating pose.</p>
-    <p>The tradeoff is that we now depend on the setup. The marker has to stay visible and fixed relative to the cup. Even the printed size matters: using 50 mm for a square that actually measures 48 mm makes our distance estimate about 4% too long.</p>
-    <p><strong>Why move the camera?</strong> A fixed external camera would give us a constant view of the workspace. Mounting the RealSense on the wrist lets us scan for cups and look at the same marker from several angles. In exchange, we need an accurate camera-to-wrist transform and the arm’s pose for every observation.</p>
-    <p><strong>Why take several views?</strong> Repeated frames help with jitter, but a small error in where we detect a corner can persist from one frame to the next. Moving the marker to different parts of the image gives us a way to check whether the estimates agree. The extra arm motion takes time, so we use three nearby views rather than repeating the entire scan.</p>
-  </>
-}
+    <h3>Perception overview</h3>
+    <p>For the ball to clear the rim, its center must pass within approximately 2.6 cm of the center of the cup opening. An error in locating the cup leaves less room for variation in the grasp, release, and flight of the ball. We therefore aimed to keep localization error well below 2.6 cm.</p>
+    <p>Each cup sits at a fixed offset from an ArUco marker on its holder. This lets us identify the cup by its marker ID and calculate where the cup is once we know the marker’s position and orientation. The ball starts on a fixed pedestal, so the camera only needs to locate the target.</p>
+    <p>We designed the system to find several cups in one scan, then precisely locate only the cup selected for the next throw. As the arm sweeps across the throwing area, the RealSense camera on the UR7e’s wrist detects the ArUco markers. The robot records each cup’s marker ID and approximate direction.</p>
+    <p>Once we select the marker ID of a target cup, the arm turns back toward that marker and stops at three nearby angles. At each stop, the camera captures a short sequence of color images. From each image, we estimate the marker’s 3D position and orientation relative to the camera. Using the camera’s pose at the time of capture and the fixed offset from the marker, we calculate where the center of the cup’s base lies relative to the robot base. We then combine the estimates into a single target position for the throwing subsystem.</p>
+    <p>Separating these two stages let us choose among several cups without spending time precisely locating every one of them. Otherwise, the arm would have to stop at three angles for each cup before we could attempt a single throw. This would have been particularly time-consuming during development, when we often stopped after one throw to make changes to the system.</p>
 
-function PerceptionImplementation() {
-  return <>
-    <p>Our ROS 2 package, <code>aruco_throw_alignment</code>, turns a marker ID into a cup position in the robot’s coordinate frame. <code>lab21.launch.py</code> starts the alignment node and brings up the RealSense and MoveIt interfaces. We keep the marker dimensions, camera mount and sampling settings in <code>alignment.yaml</code>.</p>
-    <h3>1. Scan and select</h3>
-    <p>We pan the shoulder through the search area and record which markers the wrist camera sees and where it saw them. Once we select an ID, the arm returns to the corresponding direction and looks for that marker again.</p>
-    <h3>2. Locate the cup</h3>
-    <p>In <code>detector.py</code>, OpenCV detects ArUco markers in the color image and refines their corners using the AprilTag method. We pass the four image corners, the 48 mm square geometry and the camera intrinsics to the IPPE Square pose solver. This gives us the marker’s position and orientation relative to the camera without sampling the depth image.</p>
-    <p>We use the wrist pose and camera mount transform to express the marker pose in <code>base_link</code>. The cup holder places the center of the cup’s base 79 mm along the marker’s negative x-axis. Applying that offset in the marker’s own frame keeps it pointing toward the cup even when we rotate the holder.</p>
-    <h3>3. Combine observations</h3>
-    <p>In <code>alignment_node.py</code>, we estimate the shoulder angle that would center the marker and request views there and about 7° to either side. At each stop we collect up to 15 samples, discarding detections with more than 2 pixels of reprojection error.</p>
-    <p>Within each view, we average positions within 35 mm of the median, requiring at least eight such samples. Across valid views, we take the median of each coordinate. If any view’s horizontal position is more than 2 cm from that estimate, the node logs a warning.</p>
-    <h3>4. Pass the target to the planner</h3>
-    <p>We publish the estimated pose and its covariance on <code>/throw_target/pose</code>. The planner can then read the cup location in meters relative to the robot base without processing camera images itself.</p>
+    <h3>Modularity of the perception system</h3>
+    <p>We kept perception independent of trajectory planning so that both the calibrated planner and the reinforcement learning policy could use the same target coordinates. This also allowed us to test each subsystem independently. We could evaluate perception by comparing estimated target positions against physical measurements without throwing a single ball, or test trajectory planning by supplying manually measured target coordinates and bypassing perception entirely.</p>
+
+    <h3>Wrist-mounted camera vs. an external fixed camera</h3>
+    <p>A fixed external camera would have provided a consistent view of the workspace without requiring the robot to move. Mounting the RealSense on the UR7e’s wrist let us scan roughly 240° around the robot during testing (though we limited the final search space to about 63° because only that sector had enough room for us to throw). We could also isolate one cup and observe it from several angles.</p>
+    <p>Moving the arm between views took time and made localization more complex. With a fixed camera, we would only need to determine its position and orientation relative to the robot base once. With a wrist-mounted camera, we need to know where the camera was and which way it was facing when each image was captured. Any error in our estimate of how the camera sits on the wrist therefore affects our estimate of the target position.</p>
+
+    <h3>A fixed ball pickup position</h3>
+    <p>We initially considered using color thresholding in HSV space, similar to the techniques used in Lab 5, to identify the ping-pong ball in the camera image. By detecting its circular outline and assuming it rested at a known height, we could estimate its position and allow the robot to pick it up from different locations. However, the throwing trajectory was extremely sensitive to where the ball sat in the gripper. Even a small pickup error could change the release, making it difficult to trace a miss back to the grasp, the target estimate, or the throw.</p>
+    <p>We therefore placed the ball by hand on a fixed pedestal before each shot and programmed the robot to pick it up from the same position. We sacrificed the flexibility to retrieve the ball from different locations in exchange for a more repeatable grasp, reducing one source of variability in the throwing trajectory.</p>
+
+    <h3>Identifying cups and defining the throw target</h3>
+    <p>Our original basketball proposal called for detecting the hoop directly using color, shape, and depth. We considered applying similar techniques to detect cups. However, color-based detection would be sensitive to lighting conditions, and the apparent shape of the cup’s rim would vary with the viewing angle. Moreover, with several identical cups, even a reliable rim detector would leave us with a second problem: identifying the specific cup to throw to. We could have assigned each cup a different color, but that would have made identification dependent on lighting as well.</p>
+    <p>ArUco markers addressed both problems. Each marker provides a unique ID and a square of known dimensions that we can use to estimate its position and orientation.</p>
+    <p>We define the throw target as an offset from the marker’s center in the marker’s own coordinate frame. This gives us more flexibility in our experiments, since we can use the same perception pipeline for throwing into cups, onto small square pucks, and directly at ArUco markers just by changing the offset. The center of the cup’s base lies 79 mm along the marker’s negative x-axis, and for a bare marker, the offset is zero.</p>
+    <p>The tradeoff is sensitivity to the physical setup, as demonstrated by two issues we encountered during testing:</p>
+    <ul>
+      <li>When markers rotated relative to their cups, the robot still selected the correct IDs but applied the 79 mm offset in the wrong direction.</li>
+      <li>Due to printer variation, the sides of our ArUco markers initially measured 50 mm and later measured 48 mm when reprinted. When we specified a side length of 50 mm for a marker that measured 48 mm, the solver overestimated the camera-to-marker distance by about 4%.</li>
+    </ul>
+    <p>We could measure and control marker size and placement in the lab, so this tradeoff was acceptable to us, especially given our design goals of accuracy and repeatability.</p>
+
+    <h3>Estimating position from color images vs. using the RealSense depth stream</h3>
+    <p>Although the RealSense provides depth readings, its reported distance to the floor often disagreed with our manual measurements. We therefore chose to estimate target positions using only the camera’s color images.</p>
+    <p>Since each ArUco marker is a square of known physical dimensions, its apparent size in an image provides information about its distance from the camera, while the relative positions of its four corners provide information about its orientation. OpenCV’s IPPE Square solver uses these observations, together with the camera’s intrinsic parameters, to estimate the marker’s 3D position and orientation from a single color image.</p>
+
+    <h3>Camera height and marker resolution</h3>
+    <p>The wrist camera’s height created a tradeoff between how much of the throwing workspace we could see and how much detail we could capture for each marker. Lowering it from 1.63 m to 1.20 m above the floor increased a typical marker’s image width from about 26 to 35 pixels while keeping the throwing range in view. Since we estimate distance from the marker’s apparent dimensions, a one-pixel error in locating a corner has a smaller relative effect when the marker occupies more of the image.</p>
+
+    <h3>Estimating marker pose from multiple viewpoints</h3>
+    <p>Initially, we used a feedback loop to center the selected marker in the camera image. The robot measured the marker’s horizontal displacement from the image center, adjusted its shoulder angle, and repeated this process until the marker was centered. We then collected up to 30 images from that position and averaged the resulting position estimates. While averaging reduced random variation between frames, it did little to address errors that persisted across frames. For example, if the corner detector consistently located one of the marker’s corners a pixel away from its actual position, collecting more images from the same viewpoint would simply reinforce the same error.</p>
+    <p>We therefore moved the camera between observations, allowing us to capture the marker from different angles and in different regions of the image. We estimated the marker’s pose independently at each viewpoint and combined the resulting target positions to reduce the influence of errors specific to any one view.</p>
+    <p>Each additional viewpoint required the arm to move, stop, and collect another set of images. We settled on three viewpoints as a compromise between localization accuracy and acquisition time. The <a href="#/implementation/perception">perception implementation section</a> describes the angles we chose, how many images we collected, and how we combined the estimates from each viewpoint.</p>
   </>
 }
 

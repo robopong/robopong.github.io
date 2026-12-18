@@ -152,11 +152,11 @@ h2 { font-size: 3vw; letter-spacing: -.04em; text-transform: capitalize }
 }
 .design .report section { scrollbar-color: #005642 transparent }
 .report h2 { margin: 0 0 .5em }
-.design h2, .continuous h2 { text-transform: none }
-.design section a, .continuous a { text-decoration: underline }
-.continuous article { display: flow-root; padding-bottom: 1em }
-.continuous article:last-child { min-height: 100% }
+.design h2, .results h2, .continuous h2 { text-transform: none }
+.design section a, .results section a, .continuous a { text-decoration: underline }
 .implementation h3 { color: var(--accent); margin-bottom: .4em }
+.perception-implementation { overflow-wrap: anywhere }
+.perception-implementation svg { display: block; width: 100%; height: auto }
 code { font-size: .9em }
 .resources section { font-size: clamp(18px, 1.5vw, 26px) }
 .resources small { display: block; width: fit-content; font-size: .65em; background: var(--pink); color: black; padding-inline: .15em }
@@ -208,6 +208,13 @@ code { font-size: .9em }
   padding: .45em .5em .45em 0;
   text-align: left;
   vertical-align: top;
+}
+.perception-views :is(th, td) { padding-inline: .5em; vertical-align: middle }
+.perception-views :is(th, td):nth-last-child(-n+2) { text-align: right; font-variant-numeric: tabular-nums }
+.perception-views .selected { background: var(--accent); color: black; font-weight: 700 }
+@media (max-width: 600px) {
+  .perception-views { font-size: .85em; overflow-wrap: normal }
+  .perception-views :is(th, td) { padding-inline: .12em }
 }
 @keyframes fade { from { opacity: 0 } }
 @keyframes wipe {

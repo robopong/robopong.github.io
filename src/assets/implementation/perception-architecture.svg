@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="perception-map" width="1120" height="806" viewBox="0 0 1120 806" role="img" aria-labelledby="title desc">
+  <title id="title">RoboPong perception architecture</title>
+  <desc id="desc">The alignment node receives RealSense images, joint states, and camera transforms. It uses detector.py, geometry.py, and config.py to locate the cup, requests plans from MoveIt, and commands the joint controller. It publishes markers to RViz and the target pose to either throwing controller.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="7" markerHeight="6" orient="auto-start-reverse">
+      <path fill="#fff269" d="M0 0 10 4 0 8Z"/>
+    </marker>
+    <style>
+      .perception-map text { font: 700 22px 'Space Grotesk Variable', sans-serif; fill: white; text-anchor: middle }
+      .perception-map .label { font-size: 19px; letter-spacing: 1px; fill: #fff269 }
+      .perception-map .detail, .perception-map .topic { font-size: 18px; font-weight: 400; fill: #e7e7e7 }
+      .perception-map .topic, .perception-map .file { fill: #fff269 }
+      .perception-map .box, .perception-map .wire { fill: none; stroke: #e7e7e7; stroke-width: 1.7 }
+      .perception-map .wire { stroke: #fff269; marker-end: url(#arrow) }
+    </style>
+  </defs>
+  <rect width="1120" height="806" fill="black"/>
+  <text class="label" x="150" y="43">INPUTS</text>
+  <text class="label" x="560" y="43">PERCEPTION</text>
+  <text class="label" x="970" y="43">OUTPUTS</text>
+
+  <g class="box">
+    <rect x="24" y="100" width="252" height="82"/>
+    <rect x="24" y="244" width="252" height="82"/>
+    <rect x="24" y="388" width="252" height="82"/>
+    <rect x="24" y="532" width="252" height="82"/>
+  </g>
+  <g transform="translate(150)">
+    <text y="133">RealSense driver</text>
+    <text class="detail" y="161">RGB images + CameraInfo</text>
+    <text y="277">UR7e driver</text>
+    <text class="topic" y="305">/joint_states</text>
+    <text y="421">TF2 listener</text>
+    <text class="detail" y="449">Camera pose in base_link</text>
+    <text y="565">alignment.yaml</text>
+    <text class="detail" y="593">Perception settings</text>
+  </g>
+  <path class="wire" d="M276 141H332"/>
+  <path class="wire" d="M276 285H332"/>
+  <path class="wire" d="M276 429H332"/>
+  <path class="wire" stroke-dasharray="4 5" d="M276 573H332"/>
+
+  <rect x="332" y="70" width="456" height="574" fill="black" stroke="#fff269" stroke-width="2"/>
+  <rect x="332" y="70" width="456" height="50" fill="#fff269"/>
+  <text x="560" y="102" class="file" style="fill:black">aruco_throw_alignment</text>
+  <g fill="none" stroke="#666">
+    <rect x="352" y="132" width="416" height="116"/>
+    <rect x="352" y="261" width="416" height="112"/>
+    <rect x="352" y="386" width="416" height="112"/>
+    <rect x="352" y="511" width="416" height="112"/>
+  </g>
+  <g transform="translate(560)">
+    <text class="file" y="165">alignment_node.py</text>
+    <text class="detail" y="196">Coordinates the scan and arm motion,</text>
+    <text class="detail" y="220">combines views, and publishes the target.</text>
+    <text class="file" y="294">detector.py</text>
+    <text class="detail" y="324">Detects ArUco markers, refines corners,</text>
+    <text class="detail" y="348">and estimates marker poses with IPPE.</text>
+    <text class="file" y="419">geometry.py</text>
+    <text class="detail" y="449">Composes transforms, rejects outliers,</text>
+    <text class="detail" y="473">and averages samples within each view.</text>
+    <text class="file" y="544">config.py</text>
+    <text class="detail" y="574">Loads and validates the robot poses,</text>
+    <text class="detail" y="598">marker sizes, and sampling settings.</text>
+  </g>
+
+  <g class="box">
+    <rect x="844" y="100" width="252" height="82"/>
+    <rect x="844" y="365" width="252" height="82"/>
+    <rect x="844" y="532" width="252" height="82"/>
+  </g>
+  <g transform="translate(970)">
+    <text y="133">RViz</text>
+    <text class="topic" y="161">/aruco_scan/markers</text>
+    <text class="topic" y="478">/throw_target/pose</text>
+    <text class="detail" y="505">Cup pose in base_link</text>
+    <text y="413">Calibrated planner</text>
+    <text y="580">RL policy</text>
+  </g>
+  <path class="wire" d="M788 141H844"/>
+  <path class="wire" d="M788 490H816V406H844"/>
+  <path class="wire" d="M816 490V573H844"/>
+  <circle cx="816" cy="490" r="4" fill="#fff269"/>
+
+  <path class="wire" marker-start="url(#arrow)" d="M436 644V713"/>
+  <path class="wire" marker-start="url(#arrow)" d="M684 644V713"/>
+  <text class="topic" x="420" y="683" style="text-anchor:end">GetMotionPlan service</text>
+  <text class="topic" x="700" y="683" style="text-anchor:start">FollowJointTrajectory action</text>
+  <rect class="box" x="320" y="713" width="232" height="68"/>
+  <rect class="box" x="568" y="713" width="232" height="68"/>
+  <text x="436" y="739">MoveIt 2</text>
+  <text class="detail" x="436" y="765">Plans arm movements</text>
+  <text x="684" y="739">UR joint controller</text>
+  <text class="detail" x="684" y="765">Executes trajectories</text>
+</svg>
