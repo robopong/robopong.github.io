@@ -30,3 +30,6 @@
   margin-inline: auto;
   text-align: center;
 }
+
+.full-stack-results .full-stack-demo button { background: var(--pink) }
+.full-stack-results .full-stack-demo dialog { border-color: var(--pink) }

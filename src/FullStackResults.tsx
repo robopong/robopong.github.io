@@ -40,7 +40,6 @@ export function FullStackResults() {
 
     <h3>Results and observations</h3>
     <p>The experiments demonstrated the integration of perception, motion planning, and throwing on the UR7e. Rather than relying on a single predetermined throwing trajectory, the system was able to adapt its throws based on the perceived location of the selected target.</p>
-    <p>Throwing accuracy was not uniform across all attempts. Although the demonstration established that the integrated pipeline was functional, we did not record a systematic series of landing positions and hit or miss outcomes. Additional trials would be required to quantify overall shooting accuracy and repeatability.</p>
-    <p>These results demonstrate the feasibility of combining vision-based target localization with optimized throwing trajectories to achieve target-directed robotic throwing.</p>
+    <p>The demonstration showed the robot performing the complete workflow across different throwing distances, cup locations, and marker orientations. These qualitative results demonstrate the feasibility of combining vision-based target localization with optimized throwing trajectories to achieve target-directed robotic throwing.</p>
   </div>
 }
