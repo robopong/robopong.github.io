@@ -46,7 +46,7 @@ export function PerceptionResults() {
       </tbody>
     </table>
     <ReportFigure src={media.initial} wide alt="Scatter plot of measured and estimated marker centers for twelve initial measurements" caption="Measured and estimated XY positions in the original tests. The displacement between each pair is the localization error."/>
-    <p><a href="https://docs.google.com/spreadsheets/d/1S8JSjyWpe6aQU66Ei6USpGrREdVZ5F5-tqGGKEfY-u0/edit?gid=642841954#gid=642841954" target="_blank" rel="noopener noreferrer">Experimental data (all tests)</a></p>
+    <p><a href="https://docs.google.com/spreadsheets/d/1S8JSjyWpe6aQU66Ei6USpGrREdVZ5F5-tqGGKEfY-u0/edit?gid=642841954#gid=642841954" target="_blank" rel="noopener noreferrer">Original pen-test results</a></p>
 
     <p>These initial results motivated the refinements described in our <a href="#/implementation/perception">perception implementation</a>. The thread test was performed with the modified pipeline, but no comparable quantitative dataset was recorded for that intermediate iteration.</p>
 
