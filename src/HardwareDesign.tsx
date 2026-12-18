@@ -57,12 +57,33 @@ export function HardwareDesign() {
     </div>
     <ReportComparison label="Gripper design iterations and tradeoffs"
       columns={['Design', 'What we changed', 'Pros', 'Cons']} rows={designs}/>
+    <h3>Three-Finger Gripper Concepts</h3>
+    <p>We considered both alternatives before moving into CAD with the direct-drive design.</p>
+    <div className="report-figure-grid">
+      <div>
+        <h4>Gear-driven gripper</h4>
+        <p>A shared gear train would let one actuator move two fingers together. The gears and their supports needed more room than we had in the available workspace and would add weight at the wrist.</p>
+        <ReportFigure
+          src={new URL('./assets/hardware/gear-driven-gripper-concept.webp', import.meta.url).href}
+          alt="Pencil-style sketch of a three-finger gripper with exposed gears coupling two fingers."
+          caption="Gear-driven concept sketch."/>
+      </div>
+      <div>
+        <h4>Tendon-driven gripper</h4>
+        <p>An actuator would pull tendons routed through the fingers to close the gripper. Routing, tensioning, and tuning the tendons would make the build more complex than we needed for this project.</p>
+        <ReportFigure
+          src={new URL('./assets/hardware/tendon-driven-gripper-concept.webp', import.meta.url).href}
+          alt="Pencil-style sketch of a three-finger gripper with tendons routed along the fingers."
+          caption="Tendon-driven concept sketch."/>
+      </div>
+    </div>
     <h3>Final Gripper Design</h3>
+    <h4>Direct-drive gripper</h4>
     <p>The two side fingers hold the ball, while the rear finger supports it during the forward swing. Each finger mounts directly to its own servo, so we can tune its position independently.</p>
     <ReportFigure
       src={new URL('./assets/hardware/three-finger-detail.webp', import.meta.url).href}
       alt="Alternate CAD view of the assembled gripper, servo mounts, and fingers surrounding the ball."
       caption="Assembled CAD view showing the fingers around the 40 mm ball."/>
-    <p>We chose the custom three-finger gripper as our final design because it supported the ball from behind during the swing and let us command when the fingers opened.</p>
+    <p>We chose direct drive because mounting each finger to its own servo horn simplified the build and left us the most time to implement and test the gripper on the robot. The rear finger supported the ball during the swing, and we could command when the fingers opened.</p>
   </>
 }

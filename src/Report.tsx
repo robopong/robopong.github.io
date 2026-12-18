@@ -315,10 +315,11 @@ export function Resources() {
       <li><a href="https://drive.google.com/drive/folders/1uPyHDSDvRp9ArlpC6Abb50vLvXl0tql2?usp=sharing">Photos and Videos ↗</a></li>
     </ul>
     <h3>CAD Models</h3>
+    <p><strong>DD</strong> stands for <strong>Direct Drive</strong>, the gripper design used for parts DD01 through DD04.</p>
     <p>The gripper STL files use millimeters. The quantities below are for one gripper.</p>
     <ul>
       {gripperPartDownloads.map(({ name, quantity, url }) => (
-        <li key={name}><a href={url} download={`${name}.stl`}>{name} (.stl)</a> · Print {quantity}</li>
+        <li key={name}><a href={url} download={`Direct Drive - ${name}.stl`}>{name} (.stl)</a> · Print {quantity}</li>
       ))}
       <li><a href={gripperAssemblyDownload} download="RoboPong_Gripper_Assembly_REFERENCE.stl">Full gripper assembly (.stl)</a> · Assembly reference only</li>
     </ul>
