@@ -227,3 +227,14 @@ code { font-size: .9em }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important }
 }
+
+/* Perception results: reuse existing report media and table styles. */
+.perception-results { overflow-wrap: anywhere }
+.perception-results .perception-board-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr)); margin-bottom: .5em }
+.perception-results .perception-board-grid figure { margin: 0 }
+.perception-results .perception-board-grid img { aspect-ratio: 3/4; object-fit: cover }
+.perception-caption { font-size: .9em }
+.perception-detail { margin-bottom: 1em }
+.perception-detail summary { text-decoration: underline; padding-left: 0; margin-bottom: .5em }
+.perception-results .report-figure figcaption { font-size: .9em }
+.perception-results .report-comparison :is(th, td) { font-variant-numeric: tabular-nums }
