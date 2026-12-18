@@ -1,13 +1,17 @@
 .full-stack-results .full-stack-stills {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
   gap: .75em;
+  max-width: 33em;
   margin-bottom: 1em;
 }
 .full-stack-results .full-stack-stills figure { margin: 0 }
 .full-stack-results .full-stack-stills img {
-  aspect-ratio: 9/16;
-  object-fit: contain;
-  max-height: 19em;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 480/854;
+  object-fit: cover;
+  background: transparent;
 }
 .full-stack-results figcaption { font-size: .9em }
 .full-stack-results .full-stack-configurations {
@@ -15,10 +19,12 @@
   padding-left: 1.25em;
   margin-bottom: 1em;
 }
-.full-stack-results .full-stack-demo { max-width: 21em }
+.full-stack-results .full-stack-demo { max-width: min(21em, 39.34vh) }
 .full-stack-results .full-stack-demo video {
   display: block;
   width: 100%;
-  max-height: 70vh;
-  background: var(--paper);
+  height: auto;
+  aspect-ratio: 480/854;
+  object-fit: contain;
+  background: transparent;
 }
