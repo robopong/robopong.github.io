@@ -34,12 +34,12 @@ export function FullStackResults() {
     </ul>
 
     <figure className="report-figure full-stack-demo">
-      <DemoButton/>
+      <DemoButton label="View Full Demo Video"/>
       <figcaption>Full stack demonstration, from target localization and ball retrieval to throws at varying target positions and marker orientations.</figcaption>
     </figure>
 
     <h3>Results and observations</h3>
     <p>The experiments demonstrated the integration of perception, motion planning, and throwing on the UR7e. Rather than relying on a single predetermined throwing trajectory, the system was able to adapt its throws based on the perceived location of the selected target.</p>
-    <p>The demonstration showed the robot performing the complete workflow across different throwing distances, cup locations, and marker orientations. These qualitative results demonstrate the feasibility of combining vision-based target localization with optimized throwing trajectories to achieve target-directed robotic throwing.</p>
+    <p>The demonstration showed the robot performing the complete workflow across different throwing distances, cup locations, and marker orientations. These results demonstrate the feasibility of combining vision-based target localization with optimized throwing trajectories to achieve target-directed robotic throwing.</p>
   </div>
 }

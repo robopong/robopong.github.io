@@ -67,10 +67,10 @@ export function DisplayHeading({ title }: { title: string }) {
 
 const demo = 'https://drive.google.com/file/d/1FK-n5ferQqlqeNDoPB0izg-Q9iwEABFp'
 
-export function DemoButton() {
+export function DemoButton({ label = 'View Demo Video' }: { label?: string }) {
   const [open, setOpen] = useState(false)
   return <>
-    <button onClick={() => setOpen(true)}><span aria-hidden="true">▶</span> View Demo Video</button>
+    <button onClick={() => setOpen(true)}><span aria-hidden="true">▶</span> {label}</button>
     {open && <dialog ref={node => node?.showModal()} aria-label="RoboPong demo" onClose={() => setOpen(false)}>
       <form method="dialog">
         <a href={`${demo}/view?usp=sharing`} target="_blank" rel="noopener">Open in Google Drive ↗</a>
