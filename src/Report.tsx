@@ -262,7 +262,19 @@ export const results = [
 
 export const conclusion = [
   { name: 'Discussion', content: <p>(a) Discuss your results. How well did your finished solution meet your design criteria?</p> },
-  { name: 'Challenges', content: <p>(b) Did you encounter any particular difficulties?</p> },
+  { name: 'Challenges', content: <>
+    <h3>Workspace Limitations</h3>
+    <p>Our experiments were limited to the space surrounding the robot's existing lab workstation. The wired connections between the robot's hub and the control computer made relocating the robot impractical without reconfiguring the setup. This restricted the available throwing area and the range of target positions we could test.</p>
+
+    <h3>Joint and TCP Speed Limits</h3>
+    <p>The UR7e's joint velocity and tool center point (TCP) speed limits constrained the ball release speeds we could achieve. With guidance from lab staff, we tested our trajectories at lower speeds before gradually increasing the speed slider, with an operator ready to use the emergency stop throughout testing. Our reported throwing trials and demo were conducted at the maximum permitted slider setting (100%), while the built-in TCP speed limits remained unchanged. These constraints limited the throwing range we could explore.</p>
+
+    <h3>Camera Mounting and Cable Routing</h3>
+    <p>During robot motion, the USB cable connecting the wrist-mounted RealSense camera to the computer could catch on the table or robot and pull on the camera mount. Since our perception pipeline assumes a fixed camera-to-wrist transformation, small changes in camera orientation could introduce inconsistencies in the estimated target positions. Although we did not independently quantify this effect, it remains a potential source of perception error.</p>
+
+    <h3>Calibration and Measurement Accuracy</h3>
+    <p>The RealSense depth readings were not consistently reliable when compared with manual measurements, motivating our reliance on pose estimation from color images. Printer scaling also introduced discrepancies in ArUco marker dimensions: markers intended to be 50 mm across measured 48 mm after reprinting. Because pose estimation depends on the physical marker size, even small dimensional errors can affect the estimated distance and overall positioning accuracy.</p>
+  </> },
   { name: 'Future Work', content: <p>(c) Does your solution have any flaws or hacks? What improvements would you make if you had additional time?</p> },
 ]
 
