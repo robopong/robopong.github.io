@@ -238,3 +238,7 @@ code { font-size: .9em }
 .perception-detail summary { text-decoration: underline; padding-left: 0; margin-bottom: .5em }
 .perception-results .report-figure figcaption { font-size: .9em }
 .perception-results .report-comparison :is(th, td) { font-variant-numeric: tabular-nums }
+
+.perception-results .perception-calibration-video { text-align: center; margin: .5em auto 1em }
+.perception-results .perception-calibration-video button { background: var(--pink) }
+.perception-results .perception-calibration-video dialog { border-color: var(--pink) }

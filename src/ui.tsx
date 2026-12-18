@@ -67,16 +67,16 @@ export function DisplayHeading({ title }: { title: string }) {
 
 const demo = 'https://drive.google.com/file/d/1FK-n5ferQqlqeNDoPB0izg-Q9iwEABFp'
 
-export function DemoButton({ label = 'View Demo Video' }: { label?: string }) {
+export function DemoButton({ label = 'View Demo Video', videoUrl = demo, title = 'RoboPong demo' }: { label?: string; videoUrl?: string; title?: string }) {
   const [open, setOpen] = useState(false)
   return <>
     <button onClick={() => setOpen(true)}><span aria-hidden="true">▶</span> {label}</button>
-    {open && <dialog ref={node => node?.showModal()} aria-label="RoboPong demo" onClose={() => setOpen(false)}>
+    {open && <dialog ref={node => node?.showModal()} aria-label={title} onClose={() => setOpen(false)}>
       <form method="dialog">
-        <a href={`${demo}/view?usp=sharing`} target="_blank" rel="noopener">Open in Google Drive ↗</a>
+        <a href={`${videoUrl}/view?usp=sharing`} target="_blank" rel="noopener">Open in Google Drive ↗</a>
         <button aria-label="Close">×</button>
       </form>
-      <iframe title="RoboPong demo" src={`${demo}/preview`} allowFullScreen/>
+      <iframe title={title} src={`${videoUrl}/preview`} allowFullScreen/>
     </dialog>}
   </>
 }

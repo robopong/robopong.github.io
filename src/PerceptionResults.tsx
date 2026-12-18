@@ -1,4 +1,5 @@
 import { ReportFigure } from './ReportMedia'
+import { DemoButton } from './ui'
 
 const media = {
   original: new URL('./assets/perception-results/initial-workspace.webp', import.meta.url).href,
@@ -51,6 +52,9 @@ export function PerceptionResults() {
     <div className="report-figure-grid">
       <ReportFigure src={media.corners} alt="ROS camera calibration interface detecting 7 by 5 checkerboard corners" caption="Checkerboard corner detection during calibration."/>
       <ReportFigure src={media.terminal} alt="Example terminal output with camera and distortion matrices" caption="Example calibration output (illustrative, not the parameters used below)."/>
+    </div>
+    <div className="perception-calibration-video">
+      <DemoButton label="View Calibration Video" videoUrl="https://drive.google.com/file/d/1gCN0xEKA-8tUvSbo0OABBdNnkGg2exsJ" title="RealSense camera calibration demonstration"/>
     </div>
     <p>We compared the independently calibrated intrinsics with the factory values from the RealSense CameraInfo message.</p>
     <table className="report-comparison" aria-label="Factory and checkerboard camera intrinsics in pixels">
