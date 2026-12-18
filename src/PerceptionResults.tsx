@@ -2,6 +2,8 @@ import { ReportFigure } from './ReportMedia'
 
 const media = {
   original: new URL('./assets/perception-results/initial-workspace.webp', import.meta.url).href,
+  table: new URL('./assets/perception-results/tabletop-pen-test.webp', import.meta.url).href,
+  ground: new URL('./assets/perception-results/ground-thread-test.webp', import.meta.url).href,
   initial: new URL('./assets/perception-results/initial-positions.png', import.meta.url).href,
   corners: new URL('./assets/perception-results/checkerboard-corner-detection.webp', import.meta.url).href,
   terminal: new URL('./assets/perception-results/calibration-output-example.webp', import.meta.url).href,
@@ -25,8 +27,12 @@ export function PerceptionResults() {
     <p>We tested how accurately and repeatably our perception system localized ArUco marker centers in the robot's XY plane, and how the reported error changed across successive iterations. We compared estimated positions with reference measurements using the nominal 2.6 cm horizontal clearance as a benchmark.</p>
 
     <h3>Initial characterization: pen tests</h3>
-    <p>We recorded the centered XY positions reported by our original perception pipeline and compared them with reference measurements. On the table, we attached a pen to the end effector and used freedrive to align its tip with each marker center (<DriveLink id="1iJkd00TfRh1oLCV2H-KIDDp8U9GxqZSL">tabletop pen-test photo</DriveLink>). For floor markers, we initially used a measuring tape, then switched to a freely hanging thread suspended from the end effector to locate the marker center vertically (<DriveLink id="1zt-GNneLI-T2nMl3v1Haof-JrCih4REi">ground thread-test photo</DriveLink>).</p>
-    <ReportFigure src={media.original} alt="Original test setup with ArUco markers placed on the table and floor" caption="Original experimental setup with markers distributed across the table and floor."/>
+    <p>We recorded the centered XY positions reported by our original perception pipeline and compared them with reference measurements. On the table, we attached a pen to the end effector and used freedrive to align its tip with each marker center. For floor markers, we initially used a measuring tape, then switched to a freely hanging thread suspended from the end effector to locate the marker center vertically.</p>
+    <div className="report-figure-grid perception-board-grid">
+      <ReportFigure src={media.original} alt="Original setup with ArUco markers on the table and floor" caption="Original setup: markers distributed across the table and floor."/>
+      <ReportFigure src={media.table} alt="Robot holding a pen aligned with an ArUco marker center on the tabletop" caption="Tabletop measurement: aligning the pen tip with the marker center."/>
+      <ReportFigure src={media.ground} alt="Thread suspended from the robot end effector to a marker on the floor" caption="Ground measurement: locating the marker center using a vertical thread."/>
+    </div>
     <p>Across 12 measured positions, the dominant error was along the Y-axis. The mean horizontal error was <strong>3.88 cm</strong>, exceeding the 2.6 cm benchmark, with considerable variation across the workspace.</p>
     <table className="report-comparison" aria-label="Initial localization error in centimeters">
       <thead><tr><th scope="col">Metric</th><th scope="col">Error (cm)</th></tr></thead>
