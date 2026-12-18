@@ -281,7 +281,19 @@ export const conclusion = [
     <h3>Calibration and Measurement Accuracy</h3>
     <p>The RealSense depth readings were not consistently reliable when compared with manual measurements, motivating our reliance on pose estimation from color images. Printer scaling also introduced discrepancies in ArUco marker dimensions: markers intended to be 50 mm across measured 48 mm after reprinting. Because pose estimation depends on the physical marker size, even small dimensional errors can affect the estimated distance and overall positioning accuracy.</p>
   </> },
-  { name: 'Future Work', content: <p>(c) Does your solution have any flaws or hacks? What improvements would you make if you had additional time?</p> },
+  { name: 'Future Work', content: <>
+    <h3>Custom Gripper Simulation and Learning</h3>
+    <p>A major next step is to develop a representative simulation of our three-finger gripper. While the stock parallel-jaw gripper had sufficient physical specifications for our existing model, the STL geometry and printing information for the custom gripper were not enough to characterize its mass distribution, inertia, ball contact behavior, and servo release dynamics accurately. With additional time, we would measure these properties and validate the simulated throws against physical experiments. This would allow us to calibrate and interpolate trajectories specifically for the custom gripper, optimize them, and train reinforcement learning policies suited to its release characteristics.</p>
+
+    <h3>Throwing to Targets at Different Heights</h3>
+    <p>While our main system focused on targets in the XY plane, we explored a full XYZ trajectory policy in simulation. Further training and validation across a wider range of target heights would improve its robustness and help extend the system to cups on elevated surfaces. This would also require accurate estimation of the target height and validation on the physical robot.</p>
+
+    <h3>Improved Camera Calibration</h3>
+    <p>Our post-demo hexagonal board experiments provided a more systematic way to characterize perception errors. We would build on this work by refining the camera-to-wrist calibration, improving the rigidity of the camera mount, and validating position estimates against independently measured reference points throughout the workspace. We would also evaluate whether a camera with more reliable depth estimation offers an improvement over our current color-image-based approach.</p>
+
+    <h3>Horizontal PnP for Pose Estimation</h3>
+    <p>Our experimental horizontal Perspective-n-Point (PnP) estimator uses the assumption that the ArUco marker lies horizontally in the robot's base frame. By constraining roll and pitch while still estimating the marker's position and yaw, it reduces the number of unknowns in the pose estimation problem. For flat markers, this could improve robustness to corner detection errors and pose ambiguity. Future work would compare the constrained estimator with IPPE Square using independent ground truth, including markers at different heights and orientations, before integrating it into the throwing pipeline.</p>
+  </> },
 ]
 
 const gripperPartDownloads = [
