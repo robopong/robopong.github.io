@@ -1,6 +1,7 @@
 import { HardwareDesign } from './HardwareDesign'
 import { HardwareImplementation } from './HardwareImplementation'
 import { PerceptionImplementation } from './PerceptionImplementation'
+import { PerceptionResults } from './PerceptionResults'
 
 function DesignCriteria() {
   return <>
@@ -225,7 +226,7 @@ const customGripperTrials = [
 
 export const results = [
   ...[...subsystems.slice(0, 3), 'Full Stack'].map(name => ({
-    name, content: name === 'Reinforcement Learning' ? <LearningResults/> : <>
+    name, content: name === 'Perception' ? <PerceptionResults/> : name === 'Reinforcement Learning' ? <LearningResults/> : <>
       <p>(a) How well did your project work? What tasks did it perform?</p>
       <p>(b) Illustrate with pictures{name === 'Full Stack' && ' and at least one video'}.</p>
     </>,
