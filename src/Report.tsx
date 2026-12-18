@@ -269,6 +269,12 @@ export const conclusion = [
     <h3>Joint and TCP Speed Limits</h3>
     <p>The UR7e's joint velocity and tool center point (TCP) speed limits constrained the ball release speeds we could achieve. With guidance from lab staff, we tested our trajectories at lower speeds before gradually increasing the speed slider, with an operator ready to use the emergency stop throughout testing. Our reported throwing trials and demo were conducted at the maximum permitted slider setting (100%), while the built-in TCP speed limits remained unchanged. These constraints limited the throwing range we could explore.</p>
 
+    <h3>Hardware Approval and Testing Time</h3>
+    <p>The approval process for our custom end effector took longer than anticipated, delaying hardware integration and reducing the time available for testing. Although we were able to conduct throwing experiments with the three-finger gripper, we did not have sufficient time to develop and validate a dedicated simulation and reinforcement learning approach for it.</p>
+
+    <h3>Gripper Reliability and Ball Release</h3>
+    <p>Stripped screws on the parallel-jaw gripper affected the consistency of its grip. The ping-pong ball also needed to be held gently but securely, as variations in gripping pressure or the ball's position between the jaws could influence how it was released. This made throwing consistency dependent not only on the arm trajectory, but also on the repeatability of the grasp.</p>
+
     <h3>Camera Mounting and Cable Routing</h3>
     <p>During robot motion, the USB cable connecting the wrist-mounted RealSense camera to the computer could catch on the table or robot and pull on the camera mount. Since our perception pipeline assumes a fixed camera-to-wrist transformation, small changes in camera orientation could introduce inconsistencies in the estimated target positions. Although we did not independently quantify this effect, it remains a potential source of perception error.</p>
 
