@@ -60,56 +60,62 @@ export function Evidence(){
  <p>We excluded 33 earlier grip trials from a different placement and eight H39 trials without a verified deterministic group. Block times and approach paths give provisional labels. Truncated recordings can bias coverage. A paired target bootstrap puts RL 90 minus base between −8.1 and +4.9 mm (95% percentile interval).</p>
  <p><a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(table)} download="throws.csv">Download all 145 throws ↓</a> · Positive downrange is long, positive lateral is left. Experiments 1–4 correspond to early grip, RL 45, RL 90 and base. Group by target, average each Euclidean miss, then average those target means.</p></>
 }
-function TargetLab(){
- const [policy,setPolicy]=useState(3)
- const [hole,setHole]=useState('H1')
- const [step,setStep]=useState(5)
- const [diameter,resize]=useState(92)
- const group=shots.filter(p=>p.e===policy&&p.h===hole)
- const shown=group.slice(0,step)
- const cx=mean(shown.map(p=>-p.y)),cy=mean(shown.map(p=>-p.x))
- const miss=mean(shown.map(p=>Math.hypot(p.x,p.y)))
- const spread=mean(shown.map(p=>Math.hypot(-p.y-cx,-p.x-cy)))
- const radius=diameter/2
- const last=shown[shown.length-1]
- return <div className="arena">
- <div className="bench">{names.map((n,i)=><button key={n} aria-pressed={policy===i+2} onClick={()=>{setPolicy(i+2);setStep(99)}}>{n}</button>)}
- <select aria-label="Board target" value={hole} onChange={e=>{setHole(e.target.value);setStep(99)}}>{holes.map(h=><option key={h}>{h}</option>)}</select></div>
- <div className="twins">{['TossingBot bin','RoboPong cup'].map((name,k)=>{
- const fits=shown.filter(p=>k?Math.hypot(p.x,p.y)<=radius-20:Math.abs(p.y)<=105&&Math.abs(p.x)<=55).length
- return <div key={name}><strong>{name}</strong><span>{k?diameter+' mm diameter':'250 × 150 mm'}</span>
- <svg viewBox="-146 -106 292 212" role="img" aria-label={name+' with '+shown.length+' RoboPong impact positions'}>
- <defs><pattern id={'grid'+k} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#b5decd" opacity=".18" fill="none"/></pattern></defs>
- <rect x="-146" y="-106" width="292" height="212" fill={'url(#grid'+k+')'}/>
- <g stroke="#a4e8ca" strokeWidth="2" fill="#275449">{k?<circle r={radius}/>:<rect x="-125" y="-75" width="250" height="150"/>}</g>
- <g stroke="#a4e8ca" strokeDasharray="3 3" fill="none">{k?<circle r={radius-20}/>:<rect x="-105" y="-55" width="210" height="110"/>}</g>
- <path d="M-8 0H8 M0 -8V8" stroke="white" strokeWidth="2"/>
- <circle key={policy+hole+step} className="ballPrint" cx={-last.y} cy={-last.x} r="20" fill="#ffae5433" stroke="#ffae54"/>
- {shown.map((p,i)=><circle key={i} cx={-p.y} cy={-p.x} r="3.3" fill="#ffac52" stroke="#532d15"><title>{p.x} mm downrange · {p.y} mm left</title></circle>)}
- </svg><b>{fits} of {shown.length}</b> clear the opening</div>})}</div>
- <div className="meters"><label>Show {shown.length} of {group.length} throws<input type="range" min="1" max={group.length} value={shown.length} onChange={e=>setStep(+e.target.value)}/></label>
- <label>Cup diameter · {diameter} mm<input type="range" min="60" max="180" step="2" value={diameter} onChange={e=>resize(+e.target.value)}/></label></div>
- <div className="meters" aria-live="polite"><div>Mean distance to target<strong>{miss.toFixed(1)} mm</strong></div><div>Mean distance to group centre<strong>{shown.length>1?spread.toFixed(1)+' mm':'Need two throws'}</strong></div></div>
+export function RelatedWork(){
+ return <div className="prior">
+ <div><h3><a href="https://arxiv.org/pdf/1903.11239#page=6">TossingBot</a></h3>
+ <p>Can a UR5 sort unfamiliar objects into the right box? Zeng and colleagues picked from clutter and aimed at one of 12 boxes beyond the arm’s reach. The goal was to fill them evenly. A camera checked which box received each throw.</p>
+ <p><a href="https://arxiv.org/pdf/1903.11239#page=8">On hardware</a>, learning a correction to release speed raised success from 61.3% to 84.7% for familiar objects and from 58.5% to 82.3% for unfamiliar ones. Those percentages cover many objects. They don’t tell us how tightly repeated ping-pong throws clustered.</p></div>
+ <div><h3><a href="https://darko-project.eu/wp-content/uploads/deliverables/D4.5%20Preliminary%20robot%20control%20for%20dynamic%20throwing%20of%20objects.pdf#page=7">DARKO</a></h3>
+ <p>How far from the aim point did the ball land? A Franka Panda put a 100 g printed ball in a box on 22 of 25 throws. The researchers also measured a mean landing error of 76 mm with a standard deviation of 41.3 mm across throws.</p>
+ <p>That second measurement gets closer to our question. The ball was 60 mm across and the target positions varied. The spread of miss distances across shots measures something different from the spread around a single target’s group centre.</p></div>
+ <div><h3><a href="https://tams.informatik.uni-hamburg.de/publications/2026/MSc_Lukas_Sommerhalder.pdf#page=62">Sommerhalder</a></h3>
+ <p>Can a throw tolerate small delays in the gripper? A UR5 landed 159 of 160 golf and tennis balls in cups across four locations. A ball that bounced out counted as a miss. This is a demanding test of cup retention. It leaves the distances from the cup centre unknown.</p></div>
+ <div><h3><a href="https://sites.google.com/berkeley.edu/caught-ya/conclusion">Berkeley · Caught Ya</a></h3>
+ <p>The team reports over 90% success throwing underhand into a stationary basket. We wanted to know what changes when the target moves between sets, even when two shots would both count as baskets.</p></div>
+ </div>
+}
+function Hardware(){
+ const [target,change]=useState('All')
+ return <div className="hardware">
+ <label>Hardware trials <select value={target} onChange={e=>change(e.target.value)}>{['All',...holes].map(h=><option key={h} value={h}>{h==='All'?'Eight shared targets':h}</option>)}</select></label>
+ <div className="policies">{[4,2,3].map(e=>{
+  const groups=(target==='All'?holes:[target]).map(h=>shots.filter(p=>p.e===e&&p.h===h))
+  const distances=groups.flat().map(p=>Math.hypot(p.x,p.y))
+  const miss=mean(groups.map(g=>mean(g.map(p=>Math.hypot(p.x,p.y)))))
+  const spread=mean(groups.map(g=>{
+   const x=mean(g.map(p=>p.x)),y=mean(g.map(p=>p.y))
+   return mean(g.map(p=>Math.hypot(p.x-x,p.y-y)))
+  }))
+  const avg=mean(distances)
+  const sd=Math.sqrt(distances.reduce((s,v)=>s+(v-avg)**2,0)/(distances.length-1))
+  return <div key={e}><h3>{['RL 45','RL 90','Base'][e-2]}</h3>
+   <strong>{miss.toFixed(1)} mm</strong> mean miss
+   <strong>{spread.toFixed(1)} mm</strong> group spread
+   <p>{distances.length} throws<br/>Pooled error<br/>{avg.toFixed(1)} ± {sd.toFixed(1)} mm</p></div>
+ })}</div>
+ <p>Mean miss measures distance to the commanded point. Group spread measures distance to the centre of each target’s own cluster. Both give every target equal weight. Pooled error gives every throw equal weight and shows the mean ± sample standard deviation of radial error.</p>
  </div>
 }
 export function Flight(){
  return <main className="flight"><header><Wordmark/><a href="#/team">Meet the Berkeley team</a></header>
- <div className="opening"><div><h1>How close<br/>can we get?<br/><em>And how<br/>often?</em></h1>
- <p>We tracked 145 ping-pong throws from a UR7e. Five throws at one target tell the story. They landed just 6 mm from their group centre on average, yet missed the target by 33 mm.</p>
+ <div className="opening"><div><h1>Can we teach <br/>a UR7e to <br/>throw <em>precisely?</em></h1>
+ <p>We tracked 145 ping-pong throws. Across eight targets, the 90-minute policy averaged 22.6 mm from the mark. Repeat throws landed an average of 9.0 mm from their group centre.</p>
  <DemoButton label="Watch the demo"/> <a className="jump" href="#/" onClick={e=>{e.preventDefault();document.getElementById("targets")?.scrollIntoView()}}>Compare the throws</a></div>
  <Swing/></div>
- <article id="targets"><h2>Same throws. Smaller target.</h2>
- <p><a href="https://arxiv.org/pdf/1903.11239#page=6">TossingBot</a> learned to throw different objects into bins. We kept the ball fixed and asked how precisely a UR7e could place it. Try the same recorded misses against both openings, drawn at the same scale.</p>
- <TargetLab/>
- <p>The cross marks the aim point. Each dot is a RoboPong impact. The orange circle shows the last ball at its actual 40 mm diameter. Move the slider to see how much room it needs.</p>
- <details><summary>What does this comparison measure?</summary><p>Both panels use our hexboard data. We centre a 250 × 150 mm bin from Zeng et al., <a href="https://arxiv.org/pdf/1903.11239#page=6">TossingBot, p. 6</a>, and an adjustable cup over the same aim point. A ball clears the outline when its centre lies at least 20 mm inside every edge. The dashed line marks that limit. We assume a vertical approach and ignore rim contact, bounce and changes in flight height. The counts describe geometric clearance only. We did not run TossingBot or measure cup success in this test.</p>
- <p>The opening example uses the 90-minute policy at H1. Accuracy is the mean distance to the target. Repeatability is the mean distance to the selected throws’ own centre. Small groups can underestimate spread. The arm animation replays a separate early hardware run at one-third speed using six logged joint angles. Finger opening is illustrative.</p></details>
-  <div className="strip">{['perception','pickup','throw'].map((k,i)=><figure key={k}><img loading="lazy" src={new URL('./assets/full-stack/'+k+'.webp',import.meta.url).href} alt={['Camera locating the tag','Arm retrieving a ball','Ball in flight'][i]}/></figure>)}</div>
+ <article id="targets"><h2>Where did the next ball land?</h2>
+ <p>We replaced the cup with a board and filmed first contact at 240 frames per second. Now a miss had a direction and a distance. At H1, five throws from the 90-minute policy clustered just 6.0 mm from their own centre on average. The group was consistently to the right, with a mean miss of 33.2 mm.</p>
+ <Hardware/>
+ <p>Try H23, then H113. At H23 the 90-minute policy cut the mean miss from 32.0 to 10.2 mm. At H113 its two throws landed close together but missed by more than the base swing. Two throws give us very little evidence about the next one.</p>
+ <p>Across 104 matched throws the lead changes with the weighting. Equal weight per target favours RL 90 by 1.0 mm. Equal weight per throw favours the base by 0.4 mm. The difference is too small to pick a winner.</p>
+ <details><summary>How to read the simulation</summary><p>We ran the same target through MuJoCo three times, with the base swing and the two saved residual policies. The target in metres relative to the robot base was (1.45, 0, −0.75). The coloured lines trace the simulated ball centres, synchronised at separation. Overlay shows the RL 90 arm. Drag to rotate or inspect the rim to see where each ball crossed the target height.</p><p>The arm and jaws are simplified. We score the first descending sample at target height. The 92 mm cup and final drop illustrate entry. The simulation stops before rim contact or bounce, so it cannot establish cup retention or hardware accuracy.</p></details>
+ <p><a href="#/results/trajectory-planning">Inspect individual impacts and download the data →</a></p></article>
+ <article><h2>What does a successful throw tell us?</h2>
+ <p>A ball can land dead centre or barely slip over the rim. Both count as hits. Earlier studies give us several ways to score a throw, each answering a different question.</p>
+ <RelatedWork/>
+ <h3>What RoboPong adds</h3>
+ <p>We held the projectile fixed and compared a calibrated swing with two stages of residual training on the same eight targets. Publishing the signed error of every reconstructed throw lets anyone check whether training tightened the group, moved its centre, or did both.</p>
+ <div className="strip">{['perception','pickup','throw'].map((k,i)=><figure key={k}><img loading="lazy" src={new URL('./assets/full-stack/'+k+'.webp',import.meta.url).href} alt={['Camera locating the tag','Arm retrieving a ball','Ball in flight'][i]}/></figure>)}</div>
  <div className="links"><a href="#/implementation/perception">Finding the cup</a><a href="#/implementation/hardware">Building the gripper</a><a href="#/implementation/trajectory-planning">Planning the swing</a></div></article>
- <article><h2>Where did the misses go?</h2>
- <p>We borrowed an idea from <a href="https://tossingbot.cs.princeton.edu/">TossingBot</a>. Start with a throw that already works and let the robot learn small corrections. We trained for 45 minutes in simulation, saved the policy, then gave it another 45 minutes.</p>
- <p>On the real arm, the first policy threw about 20 mm too far. The second overshot by just 2 mm on average. But it still missed to the right by 20 mm. Look at the cluster of orange dots as you switch between the two.</p>
- <Explorer/><p><a href="#/results/trajectory-planning">How we measured 145 throws</a> · <a href="#/results/full-stack">Watch the cup trials</a></p></article>
  <article><h2>Would we keep the learned swing?</h2><p>It depends on the shot. Our original swing was closer on five of eight targets. Learning helped enough on two difficult shots to pull the overall average ahead by just a millimetre. We’d want more trials before calling that a win.</p>
  <p>Our next experiment would let the robot adjust its aim. Today it can change the swing at the shoulder, elbow and wrist, but the base holds the angle we give it.</p>
  <div className="links"><a href="#/implementation/reinforcement-learning">Training details</a><a href="#/resources">Code and CAD</a><a href="#/introduction">Earlier work</a></div></article></main>

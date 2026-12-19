@@ -34,34 +34,9 @@ function Introduction() {
     <p>A standard ping-pong ball is <a href="https://db.ittf.com/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf#page=39">40 mm across and weighs just 2.7 g</a>. Its large area relative to its mass means <a href="https://arxiv.org/pdf/1903.11239#page=2">drag can sharply reduce its forward speed</a>, bringing it down well short of a gravity-only prediction. With just 26 mm of clearance on either side of a centered ball in a 92 mm cup, even a small range error can cause a miss.</p>
     <p>For a sorting robot, we could calibrate a baseline throw for each type of part and use residual learning to compensate for differences in grip and flight.</p>
     <h3>Related work</h3>
-    <p>In 2025, students in our UC Berkeley EECS C106A/206A course attempted a similar UR7e ping-pong throw in TOSS2. The studies below used different projectiles and targets, so their results are not directly comparable.</p>
-    <div role="region" aria-label="Related work comparison" tabIndex={0} style={{ overflowX: 'auto' }}>
-      <table className="report-comparison" style={{ minWidth: '32em' }}>
-        <thead>
-          <tr><th scope="col">Project</th><th scope="col">Method</th><th scope="col">Distance</th><th scope="col">Hardware result</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row"><a href="https://sites.google.com/berkeley.edu/toss2/results">Berkeley TOSS2</a></th>
-            <td>Vision-guided throws to a human catcher</td>
-            <td>Unreported</td>
-            <td>No reported success with a throw to the catcher</td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://arxiv.org/pdf/1903.11239">TossingBot</a></th>
-            <td>Learned corrections to release speed</td>
-            <td><a href="https://spectrum.ieee.org/google-teaches-robot-to-toss-bananas-better-than-you-do">≈2 m</a> to farthest bin</td>
-            <td>85% into bins across mixed objects, including ping-pong balls</td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://tams.informatik.uni-hamburg.de/publications/2026/MSc_Lukas_Sommerhalder.pdf#page=62">Sommerhalder</a></th>
-            <td>UR5 swings designed to tolerate release delays</td>
-            <td>1.65–2.02 m horizontally</td>
-            <td>159/160 (99.4%) into cups with golf and tennis balls only. No ping-pong balls were tested in these trials.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <p>Earlier teams reported several different measures of throwing performance. We keep each result with its own projectile, target and scoring rule.</p>
+    <RelatedWork/>
+    <p><a href="#/results/trajectory-planning">See RoboPong’s per-throw data and methods →</a></p>
   </section>
 }
 
@@ -104,7 +79,7 @@ function PageTemplate({ page, subtab }: PageProps) {
   </main>
 }
 
-import {Flight} from './Flight'
+import {Flight,RelatedWork} from './Flight'
 
 function PageShell() {
   const [hash, setHash] = useState(location.hash)
