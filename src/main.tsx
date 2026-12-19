@@ -19,6 +19,9 @@ import {Range,Models,Footage} from './Report'
 import {Gripper} from './Gripper'
 import './reading.css'
 
+function Decision({criteria,options,choice,reason}:{criteria:string,options:string,choice:string,reason:string}){
+ return <div className="decision"><strong>{criteria}</strong><p>{options}</p><p><b>{choice}</b> {reason}</p></div>
+}
 type Block=[string,string,ReactNode]
 const chapters:Record<string,Block[]>={
  Introduction:[
@@ -31,11 +34,15 @@ const chapters:Record<string,Block[]>={
   ['related-work','How other robots throw',<><RelatedWork/><p>Two throws can both miss a cup for different reasons. We kept the ball fixed and recorded where each throw landed, so we could separate a shift in aim from scatter around that aim.</p><a href="#/design/evaluating-design-choices">How we tested it →</a></>]
  ],
  Design:[
-  ['design-and-success-criteria','What counts as success?',<p>We set a goal of 60% cup entry across 20 varied placements and at each of three fixed positions with ten throws apiece. We also wanted a second gripper that could hold the ball through acceleration.</p>],
-  ['perception','Where to look',<p>A wrist camera travels with the arm and needs no external stand. Each extra view costs time, but lets us check whether a tag appears in the same place from another angle. A fixed pickup stand removes one more source of uncertainty.</p>],
-  ['trajectory-planning','How to aim',<p>Turn the base toward the cup, then swing in one vertical plane. That separates direction from distance. It also leaves no way to correct a sideways aiming error during the swing.</p>],
-  ['reinforcement-learning','What to learn',<p>We already had a working throw. Learning a small change to the swing let us keep that starting point and test whether the change helped at the same targets. <a href="#/implementation/reinforcement-learning">How the policy works →</a></p>],
-  ['hardware','How to hold the ball',<HardwareDesign/>],
+  ['design-and-success-criteria','Three measures of success',<>
+   <p>Find a tagged cup, pick up a ball and release it so it passes through the opening. A single hit tells us little about the next throw. We judged the design on three measures.</p>
+   <div className="physics"><div><b>Accuracy</b>How close does the ball land to the commanded point?</div><div><b>Repeatability</b>How tightly do repeated throws cluster around their own centre?</div><div><b>Range</b>How far can the arm throw while staying within its motion limits?</div></div>
+   <p>A tight group off centre suggests a problem with aim. A wide group calls for a closer look at the grip and release.</p>
+   <details><summary>Original cup test goals</summary><p>We planned for 60% entry over 20 varied placements and at each of three fixed positions with ten throws apiece. The six recorded releases were a smaller demonstration.</p></details></>],
+  ['perception','Locating the cup',<Decision criteria="Accuracy" options="A fixed camera needs a clear view of every cup. A wrist camera can move closer, but a single angle can give a misleading estimate." choice="We combined three wrist views." reason="The extra stops cost time, but a poor reading from one angle has less influence on the final aim point."/>],
+  ['trajectory-planning','Choosing the release',<Decision criteria="Accuracy · Range" options="Copying a throw from video gave us a plausible path. It could not tell us how fast the ball should leave the hand to reach a chosen distance." choice="We worked backwards from release." reason="The base sets direction. A swing in one vertical plane sets distance. We interpolate between calibrated swings to keep the motion within the arm’s speed limits."/>],
+  ['reinforcement-learning','Correcting the swing',<><Decision criteria="Accuracy · Repeatability" options="We could use the calibrated swing unchanged or let a policy adjust it. Keeping the same starting motion gave us a baseline for every target." choice="We trained small corrections to three joints." reason="The policy changes how the shoulder, elbow and wrist accelerate while the base holds its aim. Comparing repeated throws reveals whether the group moved closer, tightened, or both."/><a href="#/implementation/reinforcement-learning">Training setup →</a></>],
+  ['hardware','Controlling the release',<><Decision criteria="Repeatability · Range" options="Parallel jaws open on command but leave the back of the ball unsupported. A third finger can hold the ball in place during acceleration." choice="We kept the Hand-E for the policy comparison and tested the longer three-finger hand separately." reason="Changing the grip also changes the release point. A separate range test kept that change out of the policy results."/><HardwareDesign/></>],
   ['evaluating-design-choices','Design of experiments',<Method/>]
  ],
  Implementation:[

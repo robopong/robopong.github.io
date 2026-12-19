@@ -22,11 +22,11 @@ export function Home(){
  <div className="compareWork">
  <div><small>TossingBot · mixed objects</small><b>84.7%</b>Correct bin on familiar objects</div>
  <div><small>DARKO · tennis ball</small><b>66.23 mm</b>Mean error with tube acceleration</div>
- <div><small>RoboPong · ping-pong ball</small><b>22.6 mm</b>Raw mean error after 90 minutes of training</div>
- </div><p>Different objects and scoring rules make these reference points, not a ranking. <a href="#/introduction/related-work">Read the studies →</a></p></article>
+ <div><small>RoboPong · ping-pong ball</small><b>13.5 mm</b>Mean error after adjusting for shared sideways bias · 90 min training</div>
+ </div><p><a href="#/introduction/related-work">Read the studies →</a></p></article>
  <PerceptionStory/>
- <article id="targets"><h2>Where did the next ball land?</h2>
- <p>A cup tells you whether the ball stayed in. A board tells you how far it missed and in which direction. We filmed first contact at 240 frames per second. Pick a dot to inspect the frames behind it.</p>
+ <article id="targets"><h2>How accurate and repeatable were 145 throws?</h2>
+ <p>We filmed 145 throws at 240 frames per second. For a fair comparison, we used the 104 throws aimed at the eight targets shared by all three policies. Pick a dot to inspect the footage.</p>
  <div id="boardLab"><ThrowLab key={selection.key} initial={selection.h}/></div>
  <div className="links"><a href="#/design/evaluating-design-choices">How we tracked impact</a><a href="#/implementation/hardware">Explore the gripper in 3D</a><a href="#/implementation/trajectory-planning">Plan the swing</a></div></article>
  <Finale/></main>

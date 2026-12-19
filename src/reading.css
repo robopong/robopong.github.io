@@ -133,3 +133,21 @@ html{scrollbar-gutter:stable}
 .shell.resources .block li a{background:transparent;padding:0}
 .shell.resources .block li a:hover{color:#903716}
 .study .setup img{aspect-ratio:4/3}
+
+.flight .compareWork small{display:block;font:700 clamp(17px,1.38vw,22px)/1.3 'Space Grotesk Variable',sans-serif;letter-spacing:-.025em;text-transform:none;color:#102f29;margin-bottom:14px}
+.flight .compareWork>div:last-child small{color:white}
+.decision>strong{display:inline-block;color:#17473b;background:#e0eae0;border-radius:22px;padding:5px 14px;font-size:15px;margin:0 0 16px}
+.studyPlot{background:#e8eee7;border-radius:18px;padding:clamp(14px,2vw,30px);margin:16px 0;font-size:clamp(14px,1.25vw,18px);font-variant-numeric:tabular-nums}
+.legendPair,.axisEnds{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.legendPair span,.studyRow span{font-weight:650;color:#105447}
+.legendPair span:last-child,.studyRow span:last-child{color:#963409}
+.legendPair span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:currentColor;margin-right:7px}
+.studyRow{margin:18px 0}
+.studyRow>div:first-child{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline}
+.dotsAxis{height:2px;background:#bbc9bf;position:relative;margin:12px 6px}
+.dotsAxis i{position:absolute;background:#6c8279;height:2px}
+.dotsAxis em{position:absolute;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);border-radius:50%;background:#105447;outline:2px solid #e8eee7}
+.dotsAxis em:last-child{background:#aa3c11}
+.axisEnds{font-size:13px;color:#455c52}
+#related-work .studyTabs{flex-wrap:wrap}
+@media(max-width:520px){.studyRow>div:first-child{gap:6px}.legendPair{gap:5px;font-size:13px}}
