@@ -22,6 +22,13 @@ import './reading.css'
 function Decision({criteria,options,choice,reason}:{criteria:string,options:string,choice:string,reason:string}){
  return <div className="decision"><strong>{criteria}</strong><p>{options}</p><p><b>{choice}</b> {reason}</p></div>
 }
+const codeRepository = 'https://github.com/vedant-ucb/RoboPong'
+function CodeLink({compact=false}:{compact?:boolean}){
+ return <a className="codeLink" href={codeRepository} target="_blank" rel="noopener noreferrer" aria-label="RoboPong source code on GitHub">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+  {compact?'GitHub':'View RoboPong on GitHub'} <span aria-hidden="true">↗</span>
+ </a>
+}
 type Block=[string,string,ReactNode]
 const chapters:Record<string,Block[]>={
  Introduction:[
@@ -88,7 +95,7 @@ const chapters:Record<string,Block[]>={
   ['applications','Where throwing could pay off',<><p>A warehouse sorter could send lightweight items to bins outside the arm’s reach. A packaging line could feed several stations from one pick location. Both depend on keeping the item in the receiver.</p><p>A pilot should compare retained items per hour, damage and recovery time against pick-and-place. The bounce-outs make receiver design as important as aim.</p></>]
  ],
  Team:team.map(member=>[member.name.toLowerCase().replaceAll(' ','-'),member.name,<TeamProfile member={member}/>]),
- Resources:[['experiments','Data and videos',<><Footage/><TrialDownload/></>],['cad','Print files',<Models/>]]
+ Resources:[['code','Source code',<><p>Explore the ROS 2 perception pipeline, trajectory planner, RL training code and throw analysis.</p><CodeLink/></>],['experiments','Data and videos',<><Footage/><TrialDownload/></>],['cad','Print files',<Models/>]]
 }
 
 function PageShell(){
@@ -138,7 +145,7 @@ function PageShell(){
  },[visible])
  return <div className={'shell '+page.toLowerCase()}>
   <header className="mast"><Wordmark/><nav aria-label="Breadcrumb">{page&&<a href="#/">Home</a>}</nav>
-   <a href={page==='Results'?'#/implementation':'#/results'}>{page==='Results'?'Implementation':'Results'} →</a></header>
+   <div className="mastActions"><a href={page==='Results'?'#/implementation':'#/results'}>{page==='Results'?'Implementation':'Results'} →</a>{!page&&<CodeLink compact/>}</div></header>
   <div key={page} className="chapterBody">{page?<main className="report">
    <h1>{page}</h1><div className="reader">
    <nav className="jumpbar" aria-label="On this page">{blocks.map(([key,title])=><a key={key} href={'#/'+slug+'/'+key}

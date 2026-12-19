@@ -151,3 +151,10 @@ html{scrollbar-gutter:stable}
 .axisEnds{font-size:13px;color:#455c52}
 #related-work .studyTabs{flex-wrap:wrap}
 @media(max-width:520px){.studyRow>div:first-child{gap:6px}.legendPair{gap:5px;font-size:13px}}
+
+.mastActions{margin-left:auto;display:flex;align-items:center;gap:clamp(10px,2vw,26px);white-space:nowrap}
+.shell .codeLink{display:inline-flex;align-items:center;gap:9px;background:#173f36;color:#fff;border-radius:32px;text-decoration:none;font-weight:600;font-size:16px;line-height:1.2;padding:13px 20px}
+.mast .codeLink{font-size:15px;padding:10px 17px}
+.shell .codeLink:hover,.shell .codeLink:focus-visible{background:#a6330d;color:white}
+@media(max-width:480px){.mast .codeLink{padding:9px 12px;font-size:14px;gap:6px}.mast .codeLink svg{width:16px}.mast nav:empty{display:none}}
+@media(max-width:365px){.mast .codeLink svg,.mast .codeLink span{display:none}.mast .codeLink{padding:9px}.mastActions{gap:7px}}
