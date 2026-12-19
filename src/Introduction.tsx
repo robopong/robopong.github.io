@@ -5,7 +5,7 @@ import { ThrowLab } from './ThrowLab'
 
 function Overview() {
   const [selection,update]=useState({h:'All',key:0})
-  const [expanded,setExpanded]=useState(false)
+  const [expanded,setExpanded]=useState(true)
   function inspect(h:string) {
     update(s=>({h,key:s.key+1}))
     setExpanded(true)
