@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/space-grotesk'
 import './style.css'
-import { DemoButton, DisplayHeading, FaceCluster, Showcase, Wordmark } from './ui'
+import { DisplayHeading, Showcase, Wordmark } from './ui'
 import { MainNavigation, pages } from './Navigation'
 import { team, TeamProfile } from './Team'
 import { conclusion, design, implementation, Resources, results } from './Report'
@@ -97,25 +97,19 @@ function PageTemplate({ page, subtab }: PageProps) {
   </main>
 }
 
-function Home() {
-  return <main className="home">
-    <FaceCluster scattered/>
-    <Wordmark hero/>
-    <DemoButton/>
-  </main>
-}
+import {Flight} from './Flight'
 
 function PageShell() {
   const [hash, setHash] = useState(location.hash)
   const [, slug, subtab] = hash.split('/')
   const page = pages.find(name => name.toLowerCase() === slug) ?? ''
   useEffect(() => {
-    const navigate = () => setHash(location.hash)
+    const navigate = () => {window.scrollTo(0,0); setHash(location.hash)}
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
   useEffect(() => {
-    document.title = page ? `${page} · RoboPong` : 'RoboPong :)'
+    document.title = page ? `${page} · RoboPong` : 'RoboPong · Precision throwing with a UR7e'
   }, [page])
 
   if (slug === 'components') return <Showcase>
@@ -126,7 +120,7 @@ function PageShell() {
     <MainNavigation current="Design"/>
   </Showcase>
   return <div className={`shell ${page.toLowerCase()}`}>
-    {page ? <PageTemplate key={page} page={page} subtab={subtab}/> : <Home/>}
+    {page ? <PageTemplate key={page} page={page} subtab={subtab}/> : <Flight/>}
     <MainNavigation current={page}/>
   </div>
 }
@@ -135,3 +129,4 @@ function PageShell() {
 document.fonts.load('400 1em "Space Grotesk Variable"', 'RoboPong').finally(() => {
   createRoot(document.getElementById('root')!).render(<PageShell/>)
 })
+

@@ -1,0 +1,59 @@
+.flight{background:#090e10;padding:0 6vw 20vh;color:#f6f6ee}
+.flight header,.links,.switch,.reels{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.flight header{height:10vh;border-bottom:1px solid #354042}
+.flight header span,.flight small,.experiment small,.flight figcaption{font:600 12px monospace;letter-spacing:.09em;text-transform:uppercase}
+.flight small{color:var(--mint)}
+.opening{min-height:77vh;display:grid;grid-template-columns:1fr 46%;gap:4vw;align-items:center;padding:5vh 0}
+.flight h1,.flight h2{font-size:clamp(42px,6.3vw,130px);letter-spacing:-.065em;font-weight:500;line-height:.99;margin:.36em 0}
+.flight em{font-style:normal;color:var(--mint)}
+.flight p,.experiment p{font-size:clamp(17px,1.42vw,25px);line-height:1.48;max-width:70ch;letter-spacing:-.018em}
+.flight p{color:#c5cdce;margin:1.25em 0}
+.flight figure{margin:0;position:relative}
+.flight img{display:block;width:100%;border-radius:12px}
+.flight figcaption{position:absolute;bottom:10px;left:10px;background:#090e10;color:white;padding:8px;font-size:10px}
+.flight a:not(.logo),.experiment a,.report section a{text-decoration:underline;text-underline-offset:4px}
+.flight a:hover{color:#00e58e}
+.jump{display:inline-block;margin:12px;font-size:17px}
+.flight article{border-top:1px solid #344144;padding:7vw 0;max-width:1050px;margin:auto}
+.flight h2{font-size:clamp(36px,5.3vw,88px)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;margin:36px 0}
+.links{font-size:clamp(17px,1.5vw,24px)}
+.experiment{background:#121b1f;color:white;padding:clamp(15px,3vw,50px);border-radius:14px;margin:24px 0;letter-spacing:normal}
+.experiment button,.experiment select,.reels button{font:500 16px inherit;font-family:inherit;font-size:16px;letter-spacing:0;background:#29363b;color:white;border-radius:30px;border:1px solid #657379;padding:10px 18px}
+.experiment button[aria-pressed=true],.experiment button:hover,.reels button:hover{background:var(--mint);color:black}
+.reels{margin:1em 0;justify-content:start}
+.switch{justify-content:start;gap:6px}
+.switch select{margin-left:auto}
+.plot{display:grid;grid-template-columns:58% auto;align-items:center;gap:3%;font-size:16px}
+.plot svg{width:100%;max-height:460px}
+.plot b{display:block;font-size:clamp(24px,3.4vw,54px);margin-top:.4em;letter-spacing:-.05em;color:#00e58e}
+.experiment h3{font-size:1.5em;margin:1.6em 0 .6em}
+.experiment input{width:100%;accent-color:var(--mint);margin:18px 0}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:16px}
+.rates strong{display:block;font-size:2em;color:#ffac52}
+.shell>.navigation{z-index:5;background:var(--bg,#090e10);inset:auto 0 0;padding:0 var(--gutter);border-top:1px solid #8885}
+@media(max-width:800px){
+ .opening{display:flex;flex-direction:column;align-items:start;gap:24px}
+ .flight header span{font-size:9px;letter-spacing:0}
+ .flight .logo,.report .logo{font-size:22px}
+ .flight h1{font-size:10.4vw}
+ .flight article{padding:52px 0}
+ .jump{margin-left:0}
+ .strip figcaption{position:static;padding:8px 0;font-size:9px}
+ .shell>.navigation{height:auto;min-height:72px;display:flex;justify-content:center;gap:4px 10px;flex-wrap:wrap;font-size:14px;padding:10px}
+ .navigation .ball{display:none}
+ .shell .report{display:block;height:auto;min-height:100svh;padding:22px 5vw 125px;animation:none}
+ .shell .display{font-size:8vw;margin:30px 0}
+ .shell .report nav{font-size:16px;margin-bottom:24px}
+ .report nav ul{display:flex;flex-wrap:wrap;gap:6px}
+ .shell .report section{font-size:17px;height:auto;overflow:auto;padding:0;line-height:1.45}
+ .report .nested{padding:0}
+ .rates{grid-template-columns:1fr 1fr}
+ .plot{display:block}
+ .plot>div{display:grid;grid-template-columns:1fr 1fr;align-items:baseline}
+ .plot small{grid-column:span 2}
+ .switch select{margin:4px 0}
+ .experiment button{padding:9px 12px;font-size:14px}
+ .flight .experiment p{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.navigation .ball{display:none}.shell .report,.shell section{animation:none}}

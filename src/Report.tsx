@@ -1,3 +1,4 @@
+import {Plan,Evidence} from './Flight'
 import { HardwareDesign } from './HardwareDesign'
 import { HardwareImplementation } from './HardwareImplementation'
 import { PerceptionImplementation } from './PerceptionImplementation'
@@ -110,6 +111,10 @@ function LearningImplementation() {
     <h3>Residual RL</h3>
     <p><strong>Target → calibrated swing + learned correction → release</strong></p>
     <p>Four sine waves per joint shape a correction to jerk, the rate of change of acceleration. We integrate the correction and add it to the calibrated motion. A Gaussian policy gradient favors throws closer to the cup center. Zero correction restores the original swing.</p>
+    <h3>One decision per throw</h3>
+    <p>We used Gaussian REINFORCE. For each target a 32-unit hidden layer maps normalized range and bearing to 12 means. Training samples a correction around those means. A throw with above-batch reward increases the likelihood of its sampled correction. A below-average throw pushes the policy away. At deployment we take the mean.</p>
+    <p>Each of the three active joints gets four sine coefficients. We integrate jerk into acceleration, velocity and position at 20 Hz. The nominal swing sets the pan. Outside −8° to +12° the network sees the nearest trained bearing while the base uses the requested direction. The second 45-minute session resumes the first checkpoint and retains its best validation result.</p>
+    <p><a href="https://github.com/abath104/106a-labs/blob/1e85d3952bf6e8a1985b3e4850314b778df6ab53/lab20/src/ur7e_sim/rl/train.py">Training source ↗</a> · <a href="#/results/trajectory-planning">Hardware comparison →</a></p>
     <h3>Full 3D trajectory</h3>
     <p><strong>XYZ target → joint curves + release timing → motion checks</strong></p>
     <p>We tested 128 pairs of throws per GPU update. For each target, we varied the joint curves and release timing in opposite directions. The reward difference guided the next update. The planner checks joint limits and clearance before execution.</p>
@@ -194,12 +199,8 @@ function LearningResults() {
 }
 
 const subsystems = ['Perception', 'Trajectory Planning', 'Reinforcement Learning', 'Hardware']
-const choices = <>
-  <p>Please begin by explaining your final design, using photos or diagrams to show how it works. Then document the design choices you made and the tradeoffs you considered.</p>
-  <p>(b) Describe the design you chose.</p>
-  <p>(c) What design choices did you make when you formulated your design? What trade-offs did you have to make?</p>
-</>
-const software = <p>(c) Describe any software you wrote in detail. Illustrate with diagrams, flow charts, and/or other appropriate visuals. This includes launch files, URDFs, etc.</p>
+const choices = <><p>A reusable family of swings lets us interpolate between calibrated distances. A learned residual can reshape that motion while preserving the starting pose. Holding pan fixed simplifies the search but removes direct yaw control.</p><a href="#/implementation/trajectory-planning">See the flight planner →</a></>
+const software = <Plan/>
 
 export const design = [
   { name: 'Design and Success Criteria', content: <DesignCriteria/> },
@@ -208,11 +209,11 @@ export const design = [
     name, nested: true,
     content: name === 'Reinforcement Learning' ? <LearningDesign/> : name === 'Perception' ? <PerceptionChoices/> : name === 'Hardware' ? <HardwareDesign/> : choices
   })),
-  { name: 'Evaluating Design Choices', content: <p>(d) How do these design choices impact how well the project meets design criteria that would be encountered in a real engineering application, such as robustness, durability, and efficiency?</p> },
+  { name: 'Evaluating Design Choices', content: <p>A repeatable grip made comparisons possible. Fusing camera views reduced large localization errors, but repeated observations retained a directional bias. The simpler deterministic throw stayed competitive with the learned controller on hardware.</p> },
 ]
 
 export const implementation = [
-  { name: 'System Overview', content: <p>(d) How does your complete system work? Describe each step.</p> },
+  { name: 'System Overview', content: <p>A wrist camera reads the cup tag from several poses. ROS 2 publishes a target in base_link. The planner converts XYZ to bearing and range, accounts for height and checks the route. The arm retrieves the ball and executes the swing with a timed jaw command. A separate overhead camera measures test-board impacts offline.</p> },
   { name: 'Perception', content: <PerceptionImplementation/> },
   { name: 'Trajectory Planning', content: software },
   { name: 'Reinforcement Learning', content: <LearningImplementation/> },
@@ -227,10 +228,7 @@ const customGripperTrials = [
 
 export const results = [
   ...[...subsystems.slice(0, 3), 'Full Stack'].map(name => ({
-    name, content: name === 'Perception' ? <PerceptionResults/> : name === 'Reinforcement Learning' ? <LearningResults/> : name === 'Full Stack' ? <FullStackResults/> : <>
-      <p>(a) How well did your project work? What tasks did it perform?</p>
-      <p>(b) Illustrate with pictures{name === 'Full Stack' && ' and at least one video'}.</p>
-    </>,
+    name, content: name === 'Perception' ? <PerceptionResults/> : name === 'Reinforcement Learning' ? <LearningResults/> : name === 'Full Stack' ? <FullStackResults/> : <Evidence/>,
   })),
   { name: 'Initial Custom Gripper Tests', content: <>
     <p>We reused three throw settings calibrated for the parallel-jaw gripper and tested each one with the custom three-finger gripper using a 40 mm ping-pong ball. At each setting, we held the commanded distance fixed for all 10 throws, for a total of 30 attempts. Each linked folder contains all 10 videos for that setting, so readers can compare where the ball landed across repeated throws.</p>
@@ -262,7 +260,7 @@ export const results = [
 ]
 
 export const conclusion = [
-  { name: 'Discussion', content: <p>(a) Discuss your results. How well did your finished solution meet your design criteria?</p> },
+  { name: 'Discussion', content: <p>The integrated demo shows the arm finding and throwing to tagged cups. Controlled board trials show similar accuracy for the deterministic and 90-minute policies. We cannot verify a cup success percentage from selected clips. The next test needs every attempt and a fixed capture rule.</p> },
   { name: 'Challenges', content: <>
     <h3>Workspace Limitations</h3>
     <p>Our experiments were limited to the space surrounding the robot's existing lab workstation. The wired connections between the robot's hub and the control computer made relocating the robot impractical without reconfiguring the setup. This restricted the available throwing area and the range of target positions we could test.</p>
@@ -310,7 +308,7 @@ const gripperAssemblyDownload = new URL('./assets/gripper-stls/RoboPong_Gripper_
 export function Resources() {
   return <section>
     <ul>
-      <li>GitHub Repository <small>Please view README for links to specific launch and config files</small></li>
+      <li><a href="https://github.com/abath104/106a-labs/tree/rl-any-base-angle">UR7e planner and training source (repository access required) ↗</a></li><li><a href="#/results/trajectory-planning">Hardware data and methods ↓</a></li>
       <li><a href="https://docs.google.com/spreadsheets/d/1S8JSjyWpe6aQU66Ei6USpGrREdVZ5F5-tqGGKEfY-u0/edit?usp=sharing">Experimental Data ↗</a></li>
       <li><a href="https://drive.google.com/drive/folders/1uPyHDSDvRp9ArlpC6Abb50vLvXl0tql2?usp=sharing">Photos and Videos ↗</a></li>
     </ul>
@@ -325,4 +323,5 @@ export function Resources() {
     </ul>
   </section>
 }
+
 
