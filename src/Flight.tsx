@@ -11,7 +11,6 @@ const shots=table.trim().split('\n').slice(1).map(row=>{
 const holes=[...new Set(shots.map(p=>p.h))]
 const names=['RL 45','RL 90','Base']
 const mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length
-const code='https://github.com/abath104/106a-labs/blob/1e85d3952bf6e8a1985b3e4850314b778df6ab53/lab20/src/ur7e_sim/rl/'
 export function Explorer(){
  const [e,pick]=useState(3),[hole,choose]=useState('All'),[diam,size]=useState(92)
  const rows=shots.filter(p=>p.e===e&&(hole==='All'||p.h===hole))
@@ -53,10 +52,10 @@ export function Plan(){
  <h3>Learning from video</h3><p>We tracked the arm in a TossingBot clip and fitted 24 poses from a single view. Quintic segments joined the poses with continuous position, velocity and acceleration. The fit gave us a starting rhythm. A single camera cannot uniquely recover the original joint motion.</p>
  <h3>A swing for the distances in between</h3><p>We calibrated ten swings from 0.80 to 1.70 m, spaced 10 cm apart. For a target at 1.24 m we interpolate 40% of the way from the 1.20 m row to the 1.30 m row in reach and speed, then solve the swing. The base turns the plane of the throw toward the target. The planner checks motion limits before execution.</p>
  <h3>What if the cup sits higher?</h3><p>For a floor-trained policy we predict where the descending ball crosses the requested height and the simulation floor. Their difference shifts the virtual target. We iterate the aim, then execute the planned motion. Once the fingers open, the arm has no further control.</p>
- <p><a href={code+'aim_target.py'}>Height solver ↗</a> · <a href={code+'mdp.py'}>Swing model ↗</a> · <a href="#/implementation/reinforcement-learning">Train the residual →</a></p></>
+ <p><a href="#/implementation/reinforcement-learning">Train the residual →</a></p></>
 }
 export function Evidence(){
- return <><p>We reconstructed 145 first impacts across four experiments. For the direct comparison we kept 104 good-grip throws to eight shared targets. The deterministic swing beat RL 90 at five targets. RL 90 made larger gains at H23 and H31.</p><Explorer/>
+ return <><Explorer/><p>We reconstructed 145 first impacts across four experiments. For the direct comparison we kept 104 good-grip throws to eight shared targets. The deterministic swing beat RL 90 at five targets. RL 90 made larger gains at H23 and H31.</p><p>Across the eight targets, the 90-minute policy averaged 22.6 mm from the aim point. The deterministic swing averaged 23.6 mm and the 45-minute policy averaged 32.4 mm. The one-millimetre lead is too small to call a clear winner.</p>
  <h3>How we measured a miss</h3><p>We registered a 121-hole board to each camera view and projected the commanded XYZ onto its plane. Audio located candidate events in the 240 fps recordings. We fitted incoming and outgoing arcs with a shared contact time, withholding the candidate frame. The impact is the point beneath the estimated ball centre, 20 mm above the plane. Edge and rim contacts can violate that assumption.</p>
  <p>We excluded 33 earlier grip trials from a different placement and eight H39 trials without a verified deterministic group. Block times and approach paths give provisional labels. Truncated recordings can bias coverage. A paired target bootstrap puts RL 90 minus base between −8.1 and +4.9 mm (95% percentile interval).</p>
  <p><a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(table)} download="throws.csv">Download all 145 throws ↓</a> · Positive downrange is long, positive lateral is left. Experiments 1–4 correspond to early grip, RL 45, RL 90 and base. Group by target, average each Euclidean miss, then average those target means.</p></>
@@ -69,7 +68,7 @@ export function Flight(){
  <Swing/></div>
  <article><h2>When should the fingers open?</h2>
  <p>Scrub through the swing above. The orange dot marks where the gripper was when the controller told it to open. The ball can stay between the fingers a little longer. In that time the arm keeps turning, changing both the speed and the direction of the shot.</p>
- <details><summary>How we made the replay</summary><p>We replay six measured joint angles from an <a href="https://github.com/abath104/106a-labs/blob/1e85d3952bf6e8a1985b3e4850314b778df6ab53/lab20/src/ur7e_throw/data/run1.csv">early hardware run</a> at one-third speed. We built a simplified arm from the <a href="https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/rolling/config/ur7e/default_kinematics.yaml">UR7e link dimensions</a>. Dots trace a point 160 mm beyond the flange every 40 ms. Finger movement is illustrative. The log gives us the command time but cannot tell us exactly when the ball left the jaws.</p></details>
+ <details><summary>How we made the replay</summary><p>We replay six measured joint angles from an early hardware run at one-third speed. We built a simplified arm from the UR7e link dimensions. Dots trace a point 160 mm beyond the flange every 40 ms. Finger movement is illustrative. The log gives us the command time but cannot tell us exactly when the ball left the jaws.</p></details>
  <p>At 1.5 metres, a one-degree aiming error sends the ball 26 mm sideways. That’s all the room a 40 mm ball has on either side in a 92 mm cup.</p>
  <div className="strip">{['perception','pickup','throw'].map((k,i)=><figure key={k}><img loading="lazy" src={new URL('./assets/full-stack/'+k+'.webp',import.meta.url).href} alt={['Camera locating the tag','Arm retrieving a ball','Ball in flight'][i]}/></figure>)}</div>
  <div className="links"><a href="#/implementation/perception">Finding the cup</a><a href="#/implementation/hardware">Building the gripper</a><a href="#/implementation/trajectory-planning">Planning the swing</a></div></article>

@@ -114,7 +114,7 @@ function LearningImplementation() {
     <h3>One decision per throw</h3>
     <p>We used Gaussian REINFORCE. For each target a 32-unit hidden layer maps normalized range and bearing to 12 means. Training samples a correction around those means. A throw with above-batch reward increases the likelihood of its sampled correction. A below-average throw pushes the policy away. At deployment we take the mean.</p>
     <p>Each of the three active joints gets four sine coefficients. We integrate jerk into acceleration, velocity and position at 20 Hz. The nominal swing sets the pan. Outside −8° to +12° the network sees the nearest trained bearing while the base uses the requested direction. The second 45-minute session resumes the first checkpoint and retains its best validation result.</p>
-    <p><a href="https://github.com/abath104/106a-labs/blob/1e85d3952bf6e8a1985b3e4850314b778df6ab53/lab20/src/ur7e_sim/rl/train.py">Training source ↗</a> · <a href="#/results/trajectory-planning">Hardware comparison →</a></p>
+    <p><a href="#/results/trajectory-planning">Hardware comparison →</a></p>
     <h3>Full 3D trajectory</h3>
     <p><strong>XYZ target → joint curves + release timing → motion checks</strong></p>
     <p>We tested 128 pairs of throws per GPU update. For each target, we varied the joint curves and release timing in opposite directions. The reward difference guided the next update. The planner checks joint limits and clearance before execution.</p>
@@ -194,7 +194,7 @@ function LearningResults() {
       <figcaption><small>Black dot = selected checkpoint. Final hit rate at update 7,440 was 42.6%.</small></figcaption>
     </figure>
     <p><strong>Hardware.</strong> We observed successful throws within the trained range. We have yet to measure a physical hit rate or landing error.</p>
-    <small>Simulation logs · <a href="https://github.com/abath104/106a-labs/blob/multiview-estimation/lab20/src/ur7e_sim/outputs/rl/report_45min.json">First policy</a> · <a href="https://github.com/abath104/106a-labs/blob/multiview-estimation/lab20/src/ur7e_sim/outputs/rl/report.json">Refined policy</a> · <a href="https://github.com/abath104/106a-labs/blob/multiview-estimation/lab20/src/ur7e_sim/outputs/rl_trajectory_gpu256_20261128_005956/metrics.csv">3D training</a></small>
+    <small>The 45-minute run produced <code>policy_45min.npz</code>. We trained for another 45 minutes and saved the selected checkpoint as <code>policy.npz</code>.</small>
   </>
 }
 
@@ -308,7 +308,7 @@ const gripperAssemblyDownload = new URL('./assets/gripper-stls/RoboPong_Gripper_
 export function Resources() {
   return <section>
     <ul>
-      <li><a href="https://github.com/abath104/106a-labs/tree/rl-any-base-angle">UR7e planner and training source (repository access required) ↗</a></li><li><a href="#/results/trajectory-planning">Hardware data and methods ↓</a></li>
+      <li><a href="#/results/trajectory-planning">Hardware data and methods ↓</a></li>
       <li><a href="https://docs.google.com/spreadsheets/d/1S8JSjyWpe6aQU66Ei6USpGrREdVZ5F5-tqGGKEfY-u0/edit?usp=sharing">Experimental Data ↗</a></li>
       <li><a href="https://drive.google.com/drive/folders/1uPyHDSDvRp9ArlpC6Abb50vLvXl0tql2?usp=sharing">Photos and Videos ↗</a></li>
     </ul>

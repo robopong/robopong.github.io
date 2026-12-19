@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/space-grotesk'
 import './style.css'
-import { DisplayHeading, Showcase, Wordmark } from './ui'
+import { Showcase, Wordmark } from './ui'
 import { MainNavigation, pages } from './Navigation'
 import { team, TeamProfile } from './Team'
 import { conclusion, design, implementation, Resources, results } from './Report'
@@ -74,7 +74,7 @@ function TabbedContent({ page, subtab }: PageProps) {
     : page === 'Implementation' ? implementation
     : page === 'Results' ? results
     : conclusion
-  const selected = tabs.find(tab => tabSlug(tab.name) === subtab) ?? tabs[0]
+  const selected = tabs.find(tab => tabSlug(tab.name) === subtab) ?? tabs[page === 'Results' ? 1 : 0]
   const active = 'target' in selected && selected.target
     ? tabs.find(tab => tabSlug(tab.name) === selected.target)!
     : selected
@@ -83,14 +83,21 @@ function TabbedContent({ page, subtab }: PageProps) {
       <SubNavigation tabs={tabs} path={path} selected={`${path}/${tabSlug(active.name)}`}/>
     </nav>
     {'bio' in active ? <TeamProfile key={active.name} member={active}/>
-      : <section key={active.name}><h2>{active.name}</h2>{active.content}</section>}
+      : <section key={active.name}><h2>{page === "Results" && active.name === "Trajectory Planning" ? "Where did the ball land?" : active.name}</h2>{active.content}</section>}
   </>
 }
 
 function PageTemplate({ page, subtab }: PageProps) {
+  const index = pages.indexOf(page)
+  const previous = pages[(index + pages.length - 1) % pages.length]
+  const next = pages[(index + 1) % pages.length]
   return <main className="report">
-    <Wordmark/>
-    <DisplayHeading title={page}/>
+    <header className="chapter">
+      <Wordmark/>
+      <div><a href={'#/'+previous.toLowerCase()}>← {previous}</a>
+      <a href={'#/'+next.toLowerCase()}>{next} →</a></div>
+    </header>
+    <h1>{page}</h1>
     {page === 'Introduction' ? <Introduction/>
       : page === 'Resources' ? <Resources/>
       : <TabbedContent page={page} subtab={subtab}/>}

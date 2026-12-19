@@ -82,3 +82,36 @@
 .shell:has(.flight)>.navigation{background:#f6f6f0;color:#152322;border-color:#d7dcd7;--ball:#c43a0a}
 @media(max-width:800px){.flight .opening{display:flex;gap:10px;align-items:stretch}.flight h1{font-size:clamp(45px,10.5vw,75px)}.canvas{height:330px}.controls{width:100%}.flight header a:not(.logo){font-size:12px}.opening p{margin:14px 0}.opening button:not(.cue),.jump{font-size:15px}.jump{margin-left:8px}}
 @media(max-width:800px){.canvas{height:clamp(240px,30vh,330px)}.flight .opening{padding-top:0}.flight h1{margin:.15em 0}.flight header{height:8vh}.opening p{line-height:1.34}}
+
+/* Report chapters share the landing page palette and reading rhythm. */
+.shell:has(.report),.shell:has(.report)>.navigation,.shell .report{
+ --bg:#f6f6f0;--accent:#163e35;--ink:#fff;--ball:#c43a0a;
+ background:#f6f6f0;color:#152322;font-family:'Space Grotesk Variable',sans-serif
+}
+.shell .report{display:block;height:auto;min-height:100svh;max-width:1380px;margin:auto;padding:0 6vw 22vh;animation:none}
+.shell .report::before{display:none}
+.chapter,.chapter div{display:flex;align-items:center;justify-content:space-between;gap:1.4em}
+.chapter{min-height:10vh;border-bottom:1px solid #cdd3cb;font-size:16px}
+.chapter .logo{position:static;font-size:25px;letter-spacing:-.055em}
+.chapter .smiley,.chapter a:hover,.report section a{color:#b6360b}
+.shell .report h1{font-size:clamp(32px,8vw,108px);letter-spacing:-.075em;margin:.55em 0;font-weight:500}
+.shell .report nav[aria-label=Subtabs]{font-size:17px;letter-spacing:-.02em;display:flex;flex-wrap:wrap;gap:6px;padding:0 0 20px;margin-bottom:34px;border-bottom:1px solid #cdd3cb}
+.report nav a,.report nav summary{border-radius:20px;padding:7px 13px}
+.shell .report section{max-width:1040px;width:100%;margin:auto;height:auto;overflow:visible;padding:0;font-size:clamp(17px,1.42vw,21px);line-height:1.58;overflow-wrap:anywhere;animation:none}
+.report section p{max-width:74ch}
+.report section h2{font-size:clamp(29px,4vw,58px);letter-spacing:-.055em;font-weight:500}
+.report section h3{letter-spacing:-.035em;line-height:1.15}
+.report section mark{background:#d9e9d7;color:#163e35}
+.report section .experiment{background:#102e29;color:#f6f6f0;border-radius:20px;padding:clamp(14px,3vw,42px);margin:1em 0 2em;--mint:#8ff6be}
+.report .plot svg{width:100%;max-height:none}
+.report section table{display:block;overflow-x:auto;max-width:100%}
+.report section img,.report section video,.report section iframe{max-width:100%}
+@media(max-width:720px){
+ .chapter{flex-wrap:wrap;padding:16px 0;gap:10px;font-size:14px}
+ .chapter div{width:100%}
+ .shell .report nav[aria-label=Subtabs]{font-size:15px;gap:2px}
+ .report nav a,.report nav summary{padding:6px 8px}
+ .report .plot{display:block}
+}
+.report nav[aria-label=Subtabs]>ul{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0}
+.shell.results .report h1{font-size:clamp(35px,6vw,78px);margin:.35em 0}.shell.results .report nav[aria-label=Subtabs]{margin-bottom:20px;padding-bottom:12px}
