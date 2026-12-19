@@ -1,3 +1,4 @@
+import {SystemFlow,MotionHistory,Controller} from './Motion'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/space-grotesk'
@@ -58,7 +59,10 @@ function TabbedContent({ page, subtab }: PageProps) {
       <SubNavigation tabs={tabs} path={path} selected={`${path}/${tabSlug(active.name)}`}/>
     </nav>
     {'bio' in active ? <TeamProfile key={active.name} member={active}/>
-      : <section key={active.name}><h2>{page === "Results" && active.name === "Trajectory Planning" ? "Where did the ball land?" : active.name}</h2>{active.content}</section>}
+      : <section key={active.name}><h2>{page === "Results" && active.name === "Trajectory Planning" ? "Where did the ball land?" : active.name}</h2>{page === 'Implementation' && active.name === 'System Overview' ? <SystemFlow/>
+        : page === 'Implementation' && active.name === 'Trajectory Planning'
+          ? <><MotionHistory/><Controller/><details className="motion"><summary>Watch the throw videos and see how we adjusted for target height</summary>{active.content}</details></>
+          : active.content}</section>}
   </>
 }
 
