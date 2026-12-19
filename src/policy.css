@@ -1,0 +1,15 @@
+.policyViz{background:#f6f7f2;color:#183934;border:1px solid #d8dfd8;border-radius:20px;padding:clamp(10px,2vw,26px);margin:1em auto 2em;max-width:900px;font-size:16px}
+.policyViz h3{margin:0 0 18px;font-size:clamp(22px,3vw,34px);line-height:1.1;letter-spacing:-.04em;color:inherit}
+.pvTools,.pvButtons{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pvTools{margin:16px 0;justify-content:space-between;gap:10px}
+.policyViz button,.policyViz select{border-radius:30px;background:transparent;border:1px solid #c2cdc6;color:inherit;font:inherit;font-size:14px;padding:7px 12px;cursor:pointer}
+.pvButtons button[aria-pressed=true]{background:#183934;color:white}
+.pvTools label{font-size:13px}
+.policyViz select{display:block;margin-top:4px;background:white;max-width:100%}
+.policyViz svg{display:block;width:100%;fill:currentColor;font:16px 'Space Grotesk Variable',sans-serif;font-variant-numeric:tabular-nums}
+.policyViz input{width:100%;accent-color:#285b58;cursor:ew-resize}
+.pvKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:12px}
+.pvKeys button{border-radius:10px;background:white;padding:10px 2px;border-top:3px solid currentColor}
+.pvKeys button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.pvKeys strong{display:block;font-size:clamp(12px,1.5vw,19px);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.policyViz button{font-size:12px;padding:6px}.policyViz svg{font-size:18px}.pvKeys button{padding:6px 1px}}

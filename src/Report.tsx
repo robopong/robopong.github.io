@@ -1,3 +1,4 @@
+import {PolicyVisual} from "./PolicyVisual"
 import {Plan,Evidence} from './Flight'
 import { HardwareDesign } from './HardwareDesign'
 import { HardwareImplementation } from './HardwareImplementation'
@@ -107,6 +108,7 @@ function LearningDesign() {
 
 function LearningImplementation() {
   return <>
+    <PolicyVisual/>
     <p>We trained in MuJoCo with gripper contact and air drag. Each simulated throw produced one reward. On the UR7e, the policy runs once per target with exploration turned off.</p>
     <h3>Residual RL</h3>
     <p><strong>Target → calibrated swing + learned correction → release</strong></p>
@@ -161,6 +163,7 @@ function LearningResults() {
     [44 + 496 * i / (validationHits.length - 1), 148 - hits].join(',')
   ).join(' ')
   return <>
+    <PolicyVisual results/>
     <h3>Residual RL · 59% lower median error</h3>
     <p>Both controllers hit all 16 simulated targets within the 5 cm scoring radius. Learning brought the ball closer to the center.</p>
     <figure style={{ margin: '0 0 1em' }}>
