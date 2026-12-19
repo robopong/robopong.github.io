@@ -1,8 +1,8 @@
 import {ThrowLab,Method} from './ThrowLab'
 import {RelatedWork} from './Flight'
-import {Swing} from './Swing'
+import {DemoHero,PerceptionStory,Finale} from './Demo'
 import {useState} from 'react'
-import {DemoButton,Wordmark} from './ui'
+import {Wordmark} from './ui'
 import table from './throws.csv?raw'
 import './flight.css'
 
@@ -44,16 +44,21 @@ export function Home(){
  return <main className="flight"><header><Wordmark/><a href="#/team">Meet the Berkeley team</a></header>
  <div className="opening"><div><h1>Can we teach <br/>a UR7e to <br/>throw <em>precisely?</em></h1>
  <p>We tracked 145 ping-pong throws. Across eight targets, the 90-minute policy averaged 22.6 mm from the mark. Repeat throws landed an average of 9.0 mm from their group centre.</p>
- <DemoButton label="Watch the demo"/> <a className="jump" href="#/" onClick={e=>{e.preventDefault();document.getElementById("targets")?.scrollIntoView()}}>Compare the throws</a></div>
- <Swing inspect={inspect}/></div>
+ <a className="jump" href="#/implementation/perception">Explore perception</a> <a className="jump" href="#/" onClick={e=>{e.preventDefault();document.getElementById("targets")?.scrollIntoView()}}>Compare the throws</a></div>
+ <DemoHero inspect={inspect}/></div>
+ <PerceptionStory/>
  <article id="targets"><h2>Where did the next ball land?</h2>
  <p>We replaced the cup with a board and filmed first contact at 240 frames per second. Now a miss had a direction and a distance. At H1, five throws from the 90-minute policy clustered just 6.0 mm from their own centre on average. The group was consistently to the right, with a mean miss of 33.2 mm.</p>
  <div id="boardLab"><ThrowLab key={selection.key} initial={selection.h}/></div><Method/><h3>What changed with training?</h3><Hardware/>
  <p>Try H23, then H113. At H23 the 90-minute policy cut the mean miss from 32.0 to 10.2 mm. At H113 its two throws landed close together but missed by more than the base swing. Two throws give us very little evidence about the next one.</p>
  <p>Across 104 matched throws the lead changes with the weighting. Equal weight per target favours RL 90 by 1.0 mm. Equal weight per throw favours the base by 0.4 mm. The difference is too small to pick a winner.</p>
- <details><summary>How to read the simulation</summary><p>Choose one of four measured target coordinates, or pick one at random. We placed a virtual 92 mm cup with its rim at that XYZ in the robot frame. Each setting replays three separate MuJoCo runs using the base controller and the two saved policies. Time zero is ball separation. Overlay shows the RL 90 arm. The last drop is illustrative because the model stops at the descending crossing and does not simulate rim collisions.</p>
- <p>In the close-up, rings mark the simulated crossings. Solid dots show measured forward and lateral errors from the same target on the board, translated to the virtual rim. The readout switches to the mean board-plane miss at that target. These trials do not measure how often a ball stays in a cup.</p></details>
+ <p>At H23 all three base throws missed the 26 mm clearance circle. All three RL 90 throws landed inside it. At H47 the base put six of six inside, compared with four of seven for RL 90. A board impact inside that circle is a geometric estimate. A real ball can strike the rim or bounce out.</p>
  <p><a href="#/results/trajectory-planning">Inspect individual impacts and download the data →</a></p></article>
+ <article><h2>Where the paths diverge</h2>
+ <p>We start with a swing calibrated for distance. The learned policies adjust how the shoulder, elbow and wrist accelerate. Once the ball leaves the fingers the robot cannot steer it.</p>
+ <p>In the 3D viewer, <b>Board replay</b> uses the same simulated base motion for all three colours. After release we gradually shift each path to its recorded board offset. The endpoints come from real throws. The connecting flights illustrate the difference. The trial numbers identify independent throws, not synchronised runs.</p>
+ <p><b>MuJoCo</b> plays each controller’s own joint angles and ball path. We stop at the target plane. The virtual cup has a 92 mm opening and the ball is 40 mm across, leaving 26 mm from the centre in any direction. The display reports remaining clearance or how far the ball exceeded it.</p>
+ <a href="#/implementation/trajectory-planning">From release velocity to joint commands →</a></article>
  <article><h2>What does a successful throw tell us?</h2>
  <p>A ball can land dead centre or barely slip over the rim. Both count as hits. Earlier studies give us several ways to score a throw, each answering a different question.</p>
  <RelatedWork/>
@@ -63,5 +68,5 @@ export function Home(){
  <div className="links"><a href="#/implementation/perception">Finding the cup</a><a href="#/implementation/hardware">Building the gripper</a><a href="#/implementation/trajectory-planning">Planning the swing</a></div></article>
  <article><h2>Would we keep the learned swing?</h2><p>It depends on the shot. Our original swing was closer on five of eight targets. Learning helped enough on two difficult shots to pull the overall average ahead by just a millimetre. We’d want more trials before calling that a win.</p>
  <p>Our next experiment would let the robot adjust its aim. Today it can change the swing at the shoulder, elbow and wrist, but the base holds the angle we give it.</p>
- <div className="links"><a href="#/implementation/reinforcement-learning">Training details</a><a href="#/resources">Code and CAD</a><a href="#/introduction">Earlier work</a></div></article></main>
+ <div className="links"><a href="#/implementation/reinforcement-learning">Training details</a><a href="#/resources">Code and CAD</a><a href="#/introduction">Earlier work</a></div></article><Finale/></main>
 }

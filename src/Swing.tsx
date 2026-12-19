@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import bank from './cups.json'
 import {trials} from './ThrowLab'
-const cups=['H61','H47','H113','H31'].map(h=>trials.find(t=>t[1]===2&&t[2]===h)!)
+const cups=['H23','H47','H113','H31'].map(h=>trials.find(t=>t[1]===2&&t[2]===h)!)
 
 const labels=['Base','RL 45','RL 90']
 
@@ -9,18 +9,32 @@ export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
  const [which,pick]=useState(0)
  const [mode,select]=useState(3), [zoom,focus]=useState(false)
  const trial=cups[which]
- const runs=[bank[which],bank[which+4],bank[which+8]]
- const ends=runs.map(f=>f[f.length-1])
- const miss=ends.map(f=>Math.hypot(f[7]*1000-trial[13],f[8]*1000-trial[14]).toFixed(1))
+ const [board,compare]=useState(true),[attempt,cycle]=useState(0)
+ const originals=[bank[which],bank[which+4],bank[which+8]]
  const errors=[4,2,3].map(exp=>trials.filter(t=>t[1]===exp&&t[2]===trial[2]))
- const first=Math.min(...runs.map(r=>r[0][0])),lastTime=Math.max(...ends.map(r=>r[0]))+110
+ const selected=errors.map(rows=>rows[attempt%rows.length])
+ // Shared release isolates endpoint differences. These curves are illustrations.
+ const runs=board?selected.map(row=>{
+  const base=originals[0],last=base[base.length-1]
+  return base.map(f=>{
+   const t=Math.max(0,f[0]/last[0]),weight=t*t
+   const point=f.slice()
+   point[7]+=weight*((trial[13]+row[16])/1000-last[7])
+   point[8]+=weight*((trial[14]+row[17])/1000-last[8])
+   point[9]+=weight*(.9+trial[15]/1000-last[9])
+   return point
+  })
+ }):originals
+ const ends=runs.map(f=>f[f.length-1])
+ const miss=ends.map((f,i)=>board?selected[i][9]:Math.hypot(f[7]*1000-trial[13],f[8]*1000-trial[14]))
+ const first=Math.min(...originals.map(r=>r[0][0])),lastTime=Math.max(...ends.map(r=>r[0]))
  const mount=useRef<HTMLDivElement>(null), clock=useRef(200), play=useRef(false)
  const [time,set]=useState(200),[playing,toggle]=useState(false),[fail,error]=useState(false)
  const view=useRef({mode,zoom})
  view.current={mode,zoom}
- function startRun(){clock.current=first;play.current=true;toggle(true)}
+ function startRun(){focus(false);clock.current=first;play.current=true;toggle(true)}
  function place(i:number){
-  pick(i);focus(false);clock.current=Math.min(...[0,4,8].map(k=>bank[k+i][0][0]));set(clock.current);toggle(true);play.current=true
+  pick(i);cycle(0);focus(false);clock.current=board?bank[i][0][0]:Math.min(...[0,4,8].map(k=>bank[k+i][0][0]));set(clock.current);toggle(true);play.current=true
  }
  function pause(){play.current=false;toggle(false)}
  function seek(t:number){pause();clock.current=t;set(t)}
@@ -90,6 +104,8 @@ export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
     rod(group,[0,0,-.135],[0,0,-.13],.033,i===which?0x143e34:0x859188)
     return group
    })
+   const limit=new T.Mesh(new T.TorusGeometry(.026,.00065,10,80),new T.MeshBasicMaterial({color:0xb58342}))
+   limit.position.copy(target);scene.add(limit)
    const dots=errors.map((rows,i)=>rows.map(row=>{
     const dot=new T.Mesh(new T.SphereGeometry(.0029,16,12),new T.MeshStandardMaterial({color:colors[i]}))
     dot.position.copy(target).add(new V(row[16]/1000,row[17]/1000,.003));scene.add(dot)
@@ -143,25 +159,23 @@ export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
     const dt=Math.max(0,Math.min(now-last,60));last=now
     if(!visible)return
     const {mode,zoom}=view.current
-    if(play.current){clock.current=Math.min(lastTime,clock.current+dt*.27);set(Math.round(clock.current));if(clock.current>=lastTime)pause()}
+    if(play.current){clock.current=Math.min(lastTime,clock.current+dt*.27);set(Math.round(clock.current));if(clock.current>=lastTime){pause();focus(true)}}
     if(!dirty&&drawn===clock.current&&previous===mode&&close===zoom)return
     previous=mode;close=zoom;drawn=clock.current;dirty=false
     vessels.forEach((v,i)=>v.visible=!zoom||i===which)
-    dots.forEach((list,i)=>list.forEach(dot=>dot.visible=zoom&&(mode===3||mode===i)))
+    limit.visible=zoom
+    dots.forEach((list,i)=>list.forEach(dot=>dot.visible=board&&zoom&&(mode===3||mode===i)))
     const arm=sample(mode===3?2:mode,drawn)
     joints.forEach((j,k)=>j.rotation.z=arm[k+1])
     jaws.forEach((j,k)=>j.position.x=(k?1:-1)*(.028+.013*Math.max(0,Math.min(1,drawn/65))))
     paths.forEach(({trail,ball,mark},i)=>{
      const active=mode===3||i===mode
      trail.visible=active&&!zoom;trail.material.opacity=zoom?.38:.8
-     ball.visible=active&&(drawn>=0||mode===i||mode===3&&i===2)
-     mark.visible=active&&zoom
+     ball.visible=active&&!zoom&&(drawn>=0||mode===i||mode===3&&i===2)
+     mark.visible=active&&(zoom||drawn>=ends[i][0])
      const f=sample(i,drawn)
      ball.position.set(f[7],f[8],f[9])
-     // After the last simulation sample, illustrate entry only. No contact model.
-     const dt=Math.max(0,drawn-ends[i][0])/1000
-     ball.position.z-=Math.min(.11,dt*4)
-     if(zoom&&dt>.03)ball.visible=false
+     if(drawn>=ends[i][0])ball.position.z=target.z
     })
     const centre=zoom?target:new V(.58,0,.59)
     cam.zoom=zoom?Math.min(cam.top,cam.right)/.085:1
@@ -172,19 +186,21 @@ export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
    dispose=()=>{renderer.setAnimationLoop(null);eye.disconnect();size.disconnect();scene.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.GridHelper){o.geometry.dispose();o.material.dispose()}});light.shadow.dispose();renderer.dispose();renderer.domElement.remove();el.onpointerup=el.onpointerdown=el.onpointermove=null}
   }).catch(()=>{if(!dead)error(true)})
   return ()=>{dead=true;dispose()}
- },[which])
+ },[which,board,attempt])
  if(fail)return <img src={new URL('./lab.webp',import.meta.url).href} alt="UR7e and the hexagonal target board"/>
  return <div className="viewer">
   <div className="cupRow">{cups.map((c,i)=><button key={i} aria-pressed={which===i} onClick={()=>place(i)}>{c[2]}</button>)}<button onClick={()=>place((which+1+Math.floor(Math.random()*3))%4)}>Random cup</button></div>
+  <div className="replayChoice">{['Board replay','MuJoCo'].map((name,i)=><button key={name} aria-pressed={board===(i===0)} onClick={()=>{compare(i===0);cycle(0);startRun()}}>{name}</button>)}
+  {board&&<button onClick={()=>{cycle(attempt+1);startRun()}}>Next trials →</button>}</div>
   <div className="simTabs">{[...labels,'Overlay'].map((n,i)=><button key={n} aria-pressed={mode===i} onClick={()=>{select(i);startRun()}}>{n}</button>)}</div>
-  <div className="canvas" ref={mount} aria-label={"MuJoCo replay at "+trial[2]+". Drag to rotate."}/>
-  <div className="cupData">{trial[2]} · XYZ ({trial[13]}, {trial[14]}, {trial[15]}) mm · {zoom?'Hardware mean miss':'Simulated miss'}</div>
-  <div className="simScores">{labels.map((n,i)=><span key={n}>{n} <b>{zoom?(errors[i].reduce((a,r)=>a+r[9],0)/errors[i].length).toFixed(1):miss[i]} mm</b></span>)}</div>
+  <div className="canvas" ref={mount} aria-label={(board?"Board replay at ":"MuJoCo replay at ")+trial[2]+". Drag to rotate."}/>
+  <div className="cupData">{trial[2]} · {board?'Recorded endpoints · illustrative flight':'Simulated crossings'} · 26 mm allowance</div>
+  <div className="simScores" aria-live="polite">{labels.map((n,i)=><span key={n}>{n}{board?' #'+selected[i][0]:''} <b>{Math.abs(26-miss[i]).toFixed(1)} mm {miss[i]<=26?'inside':'outside'}</b></span>)}</div>
   <div className="controls"><button onClick={()=>{if(zoom)focus(false);if(playing)return pause();if(clock.current>=lastTime)return startRun();play.current=true;toggle(true)}}>{playing?'Pause':time>=lastTime?'Replay':'Play'}</button>
   <input type="range" min={first} max={lastTime} aria-label="Milliseconds relative to simulated separation" value={time} onChange={e=>{focus(false);seek(+e.target.value)}}/>
   <output>{time>0?'+':''}{time} ms</output></div>
-  <button className="cue" onClick={()=>{focus(!zoom);seek(zoom?190:lastTime)}}>{zoom?'See full swing':'See measured spread'}</button> · Drag to rotate
+  <button className="cue" onClick={()=>{focus(!zoom);seek(zoom?190:lastTime)}}>{zoom?'See full swing':'Inspect landing'}</button> · Drag to rotate
   {inspect&&<button className="cue" onClick={()=>{pause();inspect(trial[2])}}>View {trial[2]} footage ↓</button>}
-  <div className="simNote">{zoom?'Solid dots show recorded board offsets. Rings show simulated crossings.':'MuJoCo replay · Separation at 0 ms'}</div>
+  <div className="simNote">{zoom?(board?'Rings mark selected trials. Dots show all trials. Gold is the clearance boundary.':'Rings mark simulated crossings. Gold is the clearance boundary.'):'Separation at 0 ms · Replay stops at the target plane.'}</div>
  </div>
 }

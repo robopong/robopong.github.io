@@ -1,0 +1,39 @@
+.heroScreen{min-width:0}
+.heroSwitch,.chapters,.tagChoices,.replayChoice{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.heroSwitch{margin:12px auto}
+.flight .heroSwitch button,.flight .tagChoices button,.flight .chapters button,.flight .replayChoice button{font:500 14px 'Space Grotesk Variable',sans-serif;letter-spacing:0;color:#183a32;border:1px solid #b8c9c1;background:transparent;border-radius:24px;padding:8px 13px}
+.flight .heroScreen button[aria-pressed=true],.flight .tagChoices button[aria-pressed=true],.flight .replayChoice button[aria-pressed=true]{color:white;background:#163e35}
+.demoPair,.findGrid,.finale{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(14px,2vw,38px)}
+.demoPair{background:#e8ebe2;padding:14px;border-radius:24px}
+.demoPair video,.finale video{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:14px;background:#14231f;aspect-ratio:9/16}
+.tagView svg{display:block;width:100%;overflow:hidden;border-radius:14px}
+.shotNotes .tagView svg{max-height:23vh;width:auto;max-width:100%;margin:auto}
+.shotNotes h3{font-size:26px;line-height:1.1;margin:18px 0 8px}
+.flight .shotNotes p{font-size:16px;line-height:1.35;margin:.6em 0}
+.tagChoices{margin-top:10px}
+.chapters{justify-content:start}
+.flight .chapters button,.flight .tagChoices button{font-size:13px;padding:6px 9px}
+.finale{grid-template-columns:1.4fr 1fr}
+.heroScreen .viewer .canvas{height:clamp(230px,35vh,440px)}
+.flight .heroScreen .viewer .simScores{font-size:14px;gap:12px}
+.heroScreen .simScores span{display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center}
+.heroScreen .simScores span b{display:block}
+.heroScreen .viewer .cue{font-size:14px}
+.heroScreen .simScores span:before{margin:0}
+.replayChoice{margin:9px 0}
+@media(max-width:800px){
+ .demoPair{grid-template-columns:1fr 1fr;padding:10px;gap:10px}
+ .flight .shotNotes p{font-size:14px}
+ .shotNotes h3{font-size:20px;margin:10px 0 4px}
+ .flight .chapters button{font-size:12px;padding:4px 7px}
+ .demoPair .chapters{grid-column:1/-1;justify-content:center}
+ .shotNotes{display:contents}
+ .demoPair .tagView{grid-column:2;grid-row:1}
+ .demoPair video{grid-column:1;grid-row:1/4;align-self:start;position:sticky;top:0}
+ .shotNotes h3,.shotNotes p{grid-column:2;margin:0}
+ .findGrid,.finale{grid-template-columns:1fr}
+ .heroScreen .viewer .simScores{display:grid;grid-template-columns:repeat(3,1fr)}
+ .heroScreen .simScores span{font-size:12px}
+ .heroScreen .simScores span b{width:100%}
+ .flight .heroSwitch button,.flight .replayChoice button{font-size:13px;padding:7px 10px}
+}
