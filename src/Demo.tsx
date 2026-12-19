@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {Swing} from './Swing'
-import './demo.css'
+
 
 const movie=new URL('./assets/full-stack/demo.mp4',import.meta.url).href
 const still=new URL('./assets/full-stack/throw.webp',import.meta.url).href

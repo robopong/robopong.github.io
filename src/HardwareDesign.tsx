@@ -50,16 +50,15 @@ const designs = [
 
 export function HardwareDesign() {
   return <>
-    <div className="pairGrip">{[designs[0],designs[4]].map(d=><ReportFigure key={d.name} src={d.image} alt={d.alt} caption={<><strong>{d.name}</strong><br/>{d===designs[0]?'Simple timed release, with no rear support.':'A rear finger steadies the ball. Each servo needs calibration.'}</>}/>)}</div>
-    <details><summary>Explore the prototypes and trade-offs</summary>
+    <p>We needed an end effector that could hold a 40 mm ping-pong ball as the UR7e accelerated and release it at a chosen point in the throw. We explored four setups with the Robotiq Hand-E before building a custom three-finger gripper. The visuals show the stock Hand-E and CAD renders of the four custom designs.</p>
     <div className="report-figure-grid">
-      {designs.slice(1,4).map(({ name, image, alt, caption }) => <ReportFigure
+      {designs.map(({ name, image, alt, caption }) => <ReportFigure
         key={name} src={image} alt={alt} caption={<><strong>{name}</strong><br/>{caption}</>}/>)}
     </div>
     <ReportComparison label="Gripper design iterations and tradeoffs"
       columns={['Design', 'What we changed', 'Pros', 'Cons']} rows={designs}/>
-<details><summary>Why we ruled out gears and tendons</summary>
-
+    <h3>Three-Finger Gripper Concepts</h3>
+    <p>We considered both alternatives before moving into CAD with the direct-drive design.</p>
     <div className="report-figure-grid">
       <div>
         <h4>Gear-driven gripper</h4>
@@ -78,15 +77,13 @@ export function HardwareDesign() {
           caption="Tendon-driven concept sketch."/>
       </div>
     </div>
-</details>
+    <h3>Final Gripper Design</h3>
     <h4>Direct-drive gripper</h4>
     <p>The two side fingers hold the ball, while the rear finger supports it during the forward swing. Each finger mounts directly to its own servo, so we can tune its position independently.</p>
     <ReportFigure
       src={new URL('./assets/hardware/three-finger-detail.webp', import.meta.url).href}
       alt="Alternate CAD view of the assembled gripper, servo mounts, and fingers surrounding the ball."
       caption="Assembled CAD view showing the fingers around the 40 mm ball."/>
-
-    </details>
+    <p>We chose direct drive because mounting each finger to its own servo horn simplified the build and left us the most time to implement and test the gripper on the robot. The rear finger supported the ball during the swing, and we could command when the fingers opened.</p>
   </>
 }
-

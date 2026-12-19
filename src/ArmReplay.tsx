@@ -4,7 +4,7 @@ import poses from './armPoses.json'
 import {makeArm} from './makeArm'
 
 const runs=data[0].runs
-const colors=['#285b58','#be481f','#7054a6']
+const colors=['#fff269','#f6b5d3','#00e58e']
 const names=['Base','RL 45 min','RL 90 min']
 const paths=runs.map(r=>r.held.concat(r.flight.slice(1)))
 function sample(rows:number[][],u:number){

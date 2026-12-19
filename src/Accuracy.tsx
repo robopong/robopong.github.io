@@ -30,14 +30,14 @@ export function SummaryTable(){
   const s=stats(e)
   return <tr key={e}><th scope="row">{names[e-2]}</th><td>{s.rows.length}</td>{[s.adjusted,s.tail,s.spread].map((v,i)=><td key={i}>{v.toFixed(1)} mm</td>)}</tr>
  })}</tbody></table>
- <p>We give each target equal weight for mean miss and spread. <a href="#/design/bias-correction">How we corrected for bias →</a> Spread measures distance from the group’s own centre. P90 is the 90th percentile of individual adjusted misses.</p></>
+ <p>We give each target equal weight for mean miss and spread. <a href="#/design/evaluating-design-choices">How we corrected for bias →</a> Spread measures distance from the group’s own centre. P90 is the 90th percentile of individual adjusted misses.</p></>
 }
 export function Hardware(){
  const [target,change]=useState('All')
 
  return <div className="hardware">
  <label>Board target <select value={target} onChange={e=>change(e.target.value)}>{['All',...holes].map(h=><option key={h} value={h}>{h==='All'?'Eight shared targets':h}</option>)}</select></label>
- <p>Each throw counts once. We score first contact within 25 mm of the commanded point after <a href="#/design/bias-correction">bias correction</a>.</p>
+ <p>Each throw counts once. We score first contact within 25 mm of the commanded point after <a href="#/design/evaluating-design-choices">bias correction</a>.</p>
  <div className="ruler" aria-live="polite">{policies.map((e,i)=>{
  const {rows}=stats(e,target)
  const hits=rows.filter(p=>p.miss<=25).length

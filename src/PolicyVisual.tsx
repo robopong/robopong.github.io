@@ -3,7 +3,7 @@ import {useState} from 'react'
 import data from './comparison.json'
 import './policy.css'
 
-const colors=['#285b58','#be481f','#7054a6']
+const colors=['#fff269','#f6b5d3','#00e58e']
 const labels=['Base','RL 45 min','RL 90 min']
 const modes=['Joint change','Joint angles','Swing','Flight','Landing']
 const joints=['Shoulder','Elbow','Wrist 1']
@@ -46,9 +46,9 @@ export function PolicyVisual({results=false}){
   </div>
   {landing?<svg viewBox="0 0 700 390" role="group" aria-label="Seven simulated target crossings">
    <text x="16" y="19">MuJoCo · radial error (mm)</text>
-   {[0,5,10,15,20].map(n=><g key={n}><path d={'M'+(230+n*22)+' 48v315'} stroke="#cdd6cf"/><text x={230+n*22} y="45" textAnchor="middle">{n}</text></g>)}
+   {[0,5,10,15,20].map(n=><g key={n}><path d={'M'+(230+n*22)+' 48v315'} stroke="#615b39"/><text x={230+n*22} y="45" textAnchor="middle">{n}</text></g>)}
    {data.map((d,i)=><g key={i} transform={'translate(0 '+(71+i*45)+')'} onClick={()=>pick(i)} style={{cursor:'pointer'}}>
-    <rect x="4" y="-21" width="688" height="42" rx="8" fill={i===index?'#dce9df':'transparent'}/>
+    <rect x="4" y="-21" width="688" height="42" rx="8" fill={i===index?'#372f19':'transparent'}/>
     <text x="15" y="6">{targets[i]}</text>
     {d.runs.map((r,k)=>visible[k]&&<circle key={k} cx={230+22*r.miss[2]} cy={(k-1)*11} r="5.5" fill={colors[k]}><title>{`${labels[k]} · ${r.miss[2]} mm`}</title></circle>)}
    </g>)}
@@ -56,12 +56,12 @@ export function PolicyVisual({results=false}){
    <svg viewBox="0 0 700 360" role="img" aria-label={modes[mode]}>
     <text x="12" y="23">{angles?'Planned · '+joints[joint]+(mode===0?' change from base (°)':' angle (°)'):'MuJoCo · height above floor (m)'}</text>
     {ticks.map(t=><g key={t}>
-     <path d={`M65 ${Y(low+t*height)}H655 M${X(left+t*width)} 53V287`} stroke="#d6ddd8"/>
+     <path d={`M65 ${Y(low+t*height)}H655 M${X(left+t*width)} 53V287`} stroke="#615b39"/>
      <text x="57" y={Y(low+t*height)+5} textAnchor="end">{(low+t*height).toFixed(angles?1:2)}</text>
      <text x={X(left+t*width)} y="313" textAnchor="middle">{angles?t*100:(left+t*width).toFixed(2)}</text>
     </g>)}
     <text x="360" y="349" textAnchor="middle">{angles?'Swing to planned release (%)':'Forward distance (m) · side view'}</text>
-    {mode===3&&<circle cx={X(target[0])} cy={Y(target[2])} r="11" fill="none" stroke="#233" strokeWidth="2"/>}
+    {mode===3&&<circle cx={X(target[0])} cy={Y(target[2])} r="11" fill="none" stroke="#fff269" strokeWidth="2"/>}
     {curves.map((line,k)=>visible[k]&&<g key={k} stroke={colors[k]}>
      <polyline points={line.map(([x,y])=>X(x)+','+Y(y)).join(' ')} fill="none" strokeWidth="3.5" strokeDasharray={['','10 5','3 4'][k]}/>
      <circle cx={X(line[step][0])} cy={Y(line[step][1])} r={9-k*2} fill={colors[k]} stroke="white"/>

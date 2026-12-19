@@ -30,7 +30,7 @@ export function SystemFlow(){
  </div>
 }
 
-function Audit(){
+export function Audit(){
  const [i,set]=useState(13)
  const [overlay,show]=useState(true)
  const f=frames[i]
@@ -53,7 +53,7 @@ function Audit(){
  </figure>
 }
 
-function Interpolation(){
+export function Interpolation(){
  const [u,move]=useState(.25)
  const profiles=[
   {name:'Cubic',value:(x:number)=>3*x*x-2*x**3,formula:'3u² − 2u³'},
@@ -89,7 +89,7 @@ export function MotionHistory(){
  <p>We optimised the release pose and speed within the robot’s limits. Given the same target, this planner produces the same commanded swing. It is the baseline for both RL policies.</p>
  <h3>The arm followed the path and still threw short</h3>
  <p>We planned a 2.5 m throw. The arm tracked the path, yet the controller slowed the swing even at full speed. At the opening command, the flange was moving at about 1.35 m/s.</p>
- <figure><a href={new URL('./assets/speed.webp',import.meta.url).href} target="_blank" rel="noreferrer"><img width="2048" height="1253" style={{width:'100%',height:'auto'}} src={new URL('./assets/speed.webp',import.meta.url).href} alt="Speed scaling falls to 30 percent. Flange speed plateaus while a point 20 cm farther out moves faster."/></a>
+ <figure><a href={new URL('./assets/trajectory-planning/speed.webp',import.meta.url).href} target="_blank" rel="noreferrer"><img width="2048" height="1253" style={{width:'100%',height:'auto'}} src={new URL('./assets/trajectory-planning/speed.webp',import.meta.url).href} alt="Speed scaling falls to 30 percent. Flange speed plateaus while a point 20 cm farther out moves faster."/></a>
  <figcaption>UR7e · v4 swing · run1.csv. Zero marks the open command. Orange tracks a point 200 mm from the flange, not the free ball. Tap to enlarge.</figcaption></figure>
  <h3>Why a longer hand can throw farther</h3>
  <p>The tool centre point (TCP) is the point we plan around. On this setup the flange speed plateaued, but the wrist kept rotating. A point farther from the rotation axis sweeps a longer arc in the same time.</p>
