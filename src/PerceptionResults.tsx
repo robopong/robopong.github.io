@@ -66,7 +66,7 @@ export function PerceptionResults() {
         <tr><th scope="row">c<sub>y</sub></th><td>370.34</td><td>358.94</td></tr>
       </tbody>
     </table>
-    <p>We checked estimated distances against a measuring tape and found that the factory intrinsics better agreed with the reference measurements. We therefore retained the factory values for the subsequent survey. Recalibration was a useful diagnostic step, not an accuracy improvement we adopted.</p>
+    <p>The checkerboard calibration yielded focal lengths approximately 3% lower than the factory values, potentially introducing a systematic depth error of around 3 cm at a camera-to-marker distance of 1 m. We validated both sets of intrinsics against reference distances measured using a measuring tape and found that the factory values provided more accurate estimates. We therefore retained the factory intrinsics and shifted our focus towards characterizing perception errors and calibrating the camera-to-robot transformation using the hexagonal board.</p>
     <p><a href="https://drive.google.com/drive/folders/17eRIRWJToMw6EbVOPsEz1skviWJ6vhQ5" target="_blank" rel="noopener noreferrer">Calibration media</a></p>
 
     <h3>Workspace characterization: hexagonal board</h3>
