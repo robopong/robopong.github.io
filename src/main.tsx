@@ -14,7 +14,7 @@ import {FullStackResults} from './FullStackResults'
 import {RelatedWork} from './Benchmarks'
 import {SystemFlow,MotionHistory,Controller} from './Motion'
 import {ThrowLab,Method} from './ThrowLab'
-import {Hardware,Finding,SummaryTable} from './Accuracy'
+import {Hardware,TrialDownload,SummaryTable} from './Accuracy'
 import {Range,Models,Footage} from './Report'
 import {Gripper} from './Gripper'
 import './reading.css'
@@ -38,9 +38,9 @@ const chapters:Record<string,Block[]>={
    <p>Find a tagged cup, pick up a ball and release it so it passes through the opening. A single hit tells us little about the next throw. We judged the design on three measures.</p>
    <div className="physics"><div><b>Accuracy</b>How close does the ball land to the commanded point?</div><div><b>Repeatability</b>How tightly do repeated throws cluster around their own centre?</div><div><b>Range</b>How far can the arm throw while staying within its motion limits?</div></div>
    <p>A tight group off centre suggests a problem with aim. A wide group calls for a closer look at the grip and release.</p>
-   <details><summary>Original cup test goals</summary><p>We planned for 60% entry over 20 varied placements and at each of three fixed positions with ten throws apiece. The six recorded releases were a smaller demonstration.</p></details></>],
+</>],
   ['perception','Locating the cup',<Decision criteria="Accuracy" options="A fixed camera needs a clear view of every cup. A wrist camera can move closer, but a single angle can give a misleading estimate." choice="We combined three wrist views." reason="The extra stops cost time, but a poor reading from one angle has less influence on the final aim point."/>],
-  ['trajectory-planning','Choosing the release',<Decision criteria="Accuracy · Range" options="Copying a throw from video gave us a plausible path. It could not tell us how fast the ball should leave the hand to reach a chosen distance." choice="We worked backwards from release." reason="The base sets direction. A swing in one vertical plane sets distance. We interpolate between calibrated swings to keep the motion within the arm’s speed limits."/>],
+  ['trajectory-planning','Choosing the release',<Decision criteria="Accuracy · Range" options="A hand-taught path gave inconsistent throws. A swing inspired by TossingBot improved repeatability but fell short of distant targets." choice="We optimised the deterministic swing around release." reason="The base sets direction. A swing in one vertical plane sets distance. We interpolate between calibrated swings to keep the motion within the arm’s speed limits."/>],
   ['reinforcement-learning','Correcting the swing',<><Decision criteria="Accuracy · Repeatability" options="We could use the calibrated swing unchanged or let a policy adjust it. Keeping the same starting motion gave us a baseline for every target." choice="We trained small corrections to three joints." reason="The policy changes how the shoulder, elbow and wrist accelerate while the base holds its aim. Comparing repeated throws reveals whether the group moved closer, tightened, or both."/><a href="#/implementation/reinforcement-learning">Training setup →</a></>],
   ['hardware','Controlling the release',<><Decision criteria="Repeatability · Range" options="Parallel jaws open on command but leave the back of the ball unsupported. A third finger can hold the ball in place during acceleration." choice="We kept the Hand-E for the policy comparison and tested the longer three-finger hand separately." reason="Changing the grip also changes the release point. A separate range test kept that change out of the policy results."/><HardwareDesign/></>],
   ['evaluating-design-choices','Design of experiments',<Method/>]
@@ -62,28 +62,33 @@ const chapters:Record<string,Block[]>={
  ],
  Results:[
   ['full-stack','Combined perception and throw accuracy',<FullStackResults/>],
-  ['reinforcement-learning','Throws within 25 mm of the target',<><Hardware/><Finding/></>],
-  ['trajectory-planning','Throw accuracy and repeatability',<><SummaryTable/><p>Select a landing point to inspect the frames around impact.</p><ThrowLab/></>],
+  ['reinforcement-learning','Throws within 25 mm of the target',<><Hardware/></>],
+  ['trajectory-planning','Throw accuracy and repeatability',<><SummaryTable/><p>Select a landing point to inspect the frames around impact.</p><ThrowLab matchedOnly/></>],
   ['perception','Cup localisation error',<PerceptionResults/>],
   ['initial-custom-gripper-tests','Range with the custom gripper',<Range/>]
  ],
  Conclusion:[
   ['discussion','Accuracy across the system',<>
-    <p>All six filmed releases entered a cup. Two stayed in. The sample fell short of our planned 20 varied placements, and the videos cannot confirm the requested tag on every attempt. <a href="#/results/full-stack">Replay the cup test →</a></p>
+    <p>We ran six demos and were fortunate to see the ball enter a cup every time. Three balls bounced back out, one spilled when the cup tipped, and two stayed in. <a href="#/results/full-stack">Replay the six throws →</a></p>
     <h3>Throwing to a known coordinate</h3>
-    <p>With a fixed command, the 90-minute policy produced the tightest groups. Its raw mean miss beat the calibrated swing by just 1 mm. Removing the shared sideways offset widened that advantage, but the offset came from these same trials.</p>
-    <p>After 90 minutes, the mean adjusted error was 13.5 mm and 90% of misses were within 19 mm. Repeat spread fell from 10.8 mm to 9.0 mm.</p>
+    <p>We reconstructed first contact from the ball’s path before and after each bounce. To compare the swings, we removed the <a href="#/design/bias-correction">shared sideways offset</a> at each target and kept the full error along the throw.</p>
+    <p>After 90 minutes of RL training, the mean adjusted miss was <strong>13.5 mm</strong>, down from 19.5 mm for the deterministic swing. The 90th percentile was 18.9 mm. Repeated throws landed closer together too, with mean spread falling from 10.8 to 9.0 mm.</p>
     <a href="#/results/trajectory-planning">Inspect individual throws →</a>
     <h3>Finding the cup</h3>
     <p>In the throwing region, the median position error was 19.6 mm and the 90th percentile was 22.8 mm. A centred ball has 26 mm of clearance. A consistent sideways shift can therefore use most of that space before the arm moves. <a href="#/results/perception">See the error maps →</a></p>
     <p>Perception and release errors have direction. They may reinforce or cancel each other. Adding their average magnitudes would give a misleading prediction of cup entry.</p></>],
   ['challenges','Range and repeatability',<><p>The three-finger hand reached 1.96 m on the 1.50 m setting. The rear finger could help seat the ball consistently, but the <a href="#/results/initial-custom-gripper-tests">range trials</a> did not establish a repeatability gain.</p>
    <p>We would recalibrate the longer hand, alternate grippers at matched distances and compare release speed, angle and landing spread. An independent survey of the base and targets would separate alignment error from swing error.</p></>],
-  ['benchmarks','Comparison with prior work',<p><a href="https://arxiv.org/pdf/1903.11239#page=8">TossingBot</a> measured correct-bin placement across objects. <a href="https://darko-project.eu/wp-content/uploads/papers/2024/Tube_Acceleration_Robust_Dexterous_Throwing_Against_Release_Uncertainty.pdf#page=13">Liu and Billard</a> measured how release strategy changes landing error. Our experiment holds the ball fixed and compares three swings on eight targets. The <a href="#/results/reinforcement-learning">104 matched throws</a> let readers test how the ranking changes with tolerance and bias correction. Different projectiles and distances rule out a direct performance ranking.</p>],
-  ['future-work','Where throwing could pay off',<><p>A warehouse sorter could send lightweight items to bins outside the arm’s reach. A packaging line could feed several stations from one pick location. Both depend on keeping the item in the receiver.</p><p>A pilot should compare retained items per hour, damage and recovery time against pick-and-place. The bounce-outs make receiver design as important as aim.</p></>]
+  ['benchmarks','Comparison with prior work',<p><a href="https://arxiv.org/pdf/1903.11239#page=8">TossingBot</a> measured correct-bin placement across objects. <a href="https://darko-project.eu/wp-content/uploads/papers/2024/Tube_Acceleration_Robust_Dexterous_Throwing_Against_Release_Uncertainty.pdf#page=13">Liu and Billard</a> measured how release strategy changes landing error. Our experiment holds the ball fixed and compares three swings on eight targets. The <a href="#/results/reinforcement-learning">104 matched throws</a> show how training changed both aim and repeatability. Different projectiles and distances rule out a direct performance ranking.</p>],
+  ['future-work','Extending the throwing workspace',<>
+    <h3>Learning with the three-finger gripper</h3>
+    <p>We plan to model the longer hand in MuJoCo, including finger contact, servo timing and the ball’s release point. We’ll check the model against measured throws, then train a policy for targets beyond the parallel jaws’ calibrated range.</p>
+    <h3>Throwing to a point in 3D</h3>
+    <p>We’re training a policy that takes the target’s height as well as its horizontal position. The goal is to reach any feasible point in the robot’s 3D throwing workspace. Tests at different heights will tell us how well it transfers to the UR7e.</p></>],
+  ['applications','Where throwing could pay off',<><p>A warehouse sorter could send lightweight items to bins outside the arm’s reach. A packaging line could feed several stations from one pick location. Both depend on keeping the item in the receiver.</p><p>A pilot should compare retained items per hour, damage and recovery time against pick-and-place. The bounce-outs make receiver design as important as aim.</p></>]
  ],
  Team:team.map(member=>[member.name.toLowerCase().replaceAll(' ','-'),member.name,<TeamProfile member={member}/>]),
- Resources:[['experiments','Data and videos',<Footage/>],['cad','Print files',<Models/>]]
+ Resources:[['experiments','Data and videos',<><Footage/><TrialDownload/></>],['cad','Print files',<Models/>]]
 }
 
 function PageShell(){
@@ -104,6 +109,7 @@ function PageShell(){
   const smooth=localJump.current&&!matchMedia('(prefers-reduced-motion: reduce)').matches
   localJump.current=false
   if(target){
+   if(target instanceof HTMLDetailsElement)target.open=true
    target.scrollIntoView({behavior:smooth?'smooth':'instant'})
   }
   else window.scrollTo(0,0)

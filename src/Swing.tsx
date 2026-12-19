@@ -4,7 +4,7 @@ import bank from './cups.json'
 import {trials} from './ThrowLab'
 const cups=['H23','H47','H113','H31'].map(h=>trials.find(t=>t[1]===2&&t[2]===h)!)
 
-const labels=['Calibrated','45 min training','90 min training']
+const labels=['Deterministic','45 min RL training','90 min RL training']
 
 export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
  const [which,pick]=useState(0)

@@ -42,3 +42,11 @@
  .motion .channels{gap:8px}.motion .steps>*,.motion .channels>*,.motion .gate{padding:12px}
 }
 .motion .packet code{font-size:clamp(12px,1.25vw,17px)}.motion figure,.motion .packet{scroll-margin-bottom:125px}
+.motion .pipeline .gate span{color:#20483f}
+.motion .pipeline>span{color:#d3e7df;margin-top:20px}
+.motion .pipeline .steps>*,.motion .pipeline .channels>*{min-width:0;overflow-wrap:anywhere}
+.hardware label+p{margin:18px 0}
+#bias-correction[open]{padding-bottom:18px}
+.motion .steps.viewpoints>div+div:before{display:none}
+.motion .steps.viewpoints{gap:10px}
+.motion .pipeline .viewpoints>div{text-align:center}

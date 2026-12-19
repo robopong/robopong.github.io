@@ -44,28 +44,17 @@ const parts = [
 ]
 
 function ServoConnectionDiagram() {
-  return <figure className="servo-connection" aria-label="Gripper control and power connections">
-    <div className="servo-inputs">
-      <div>
-        <div className="servo-device"><strong>Lab computer</strong><span>ROS 2 gripper control</span></div>
-        <div className="servo-cable">USB data cable <span aria-hidden="true">↕</span></div>
-      </div>
-      <div>
-        <div className="servo-device"><strong>12 V DC supply</strong><span>Plugged into AC power</span></div>
-        <div className="servo-cable">DC power lead <span aria-hidden="true">↓</span></div>
-      </div>
-    </div>
-    <div className="servo-device"><strong>Waveshare bus-servo board</strong><span>USB data port, DC input, and TTL servo port</span></div>
-    <ol aria-label="Servo daisy chain from the Waveshare board">
-      {[6, 3, 4].map((id, index) => <li key={id}>
-        <div className="servo-cable"><span aria-hidden="true">↕</span>
-          {index === 0 ? '3-wire TTL bus cable from board' : '3-wire daisy-chain jumper from previous servo'}
-        </div>
-        <div className="servo-device"><strong>STS3215 · ID {id}</strong></div>
-      </li>)}
-    </ol>
-    <figcaption>The USB cable carries commands and feedback. The external supply powers the servos. Each three-wire bus cable carries power, ground, and TTL data. The order shown illustrates the daisy chain. The controller addresses each servo by its unique ID.</figcaption>
-  </figure>
+ return <div className="motion"><figure className="pipeline" aria-label="Command and power paths to the three gripper servos">
+ <div className="channels">
+  <div><small>Control · USB</small>Lab computer<span>ROS 2 sends finger commands and receives feedback.</span></div>
+  <div><small>Power · DC</small>12 V supply<span>External power for all three servos.</span></div>
+ </div>
+ <div className="fork"><b>↕</b><b>↓</b></div>
+ <div className="gate">Waveshare bus-servo board<span>USB data and DC power meet at the servo bus.</span></div>
+ <div className="down">↕</div>
+ <div className="steps">{[6,3,4].map(id=><div key={id}><small>STS3215</small>Servo ID {id}</div>)}</div>
+ <span>One three-wire chain carries power, ground and TTL data. Each servo responds to its own ID.</span>
+ </figure></div>
 }
 
 export function HardwareImplementation() {

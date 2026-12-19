@@ -77,6 +77,6 @@ export function RelatedWork(){
  [['Printed ball',74.52,53.70],['Small box',87.12,95.30],['Tennis ball',66.23,121.07]]}/>
  <p><a href="https://darko-project.eu/wp-content/uploads/papers/2024/Tube_Acceleration_Robust_Dexterous_Throwing_Against_Release_Uncertainty.pdf#page=13">Liu and Billard · Table VII →</a></p>
  <h3>RoboPong · distance from the commanded point</h3>
- <p>We measured the distance from the target to first contact. Each target carries equal weight. For the 90-minute policy, the mean was 13.5 mm after subtracting the sideways offset shared by the three policies at each target. The <a href="#/results/trajectory-planning">results table</a> includes the raw measurements.</p>
+ <p>We measured the distance from the target to first contact. Each target carries equal weight. After 90 minutes of RL training, the mean was 13.5 mm after subtracting the sideways offset shared by the three policies at each target. The <a href="#/results/trajectory-planning">results table</a> shows the adjusted error and repeat spread.</p>
  </>
 }

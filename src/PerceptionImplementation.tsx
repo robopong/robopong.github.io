@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import architecture from './assets/implementation/perception-architecture.svg?raw'
+
 
 export function PerceptionImplementation() {
   return <div className="perception-implementation">
@@ -7,7 +7,20 @@ export function PerceptionImplementation() {
 
 
 
-    <figure className="report-figure" dangerouslySetInnerHTML={{ __html: architecture }}/>
+ <div className="motion">
+ <figure className="pipeline" aria-label="From camera frames to the cup position in robot coordinates">
+  <div className="steps">
+   <div><small>01 · Detect</small>ArUco tag<span>Find the requested ID and refine its four corners.</span></div>
+   <div><small>02 · Estimate</small>Tag pose<span>Use the known tag size to solve for position and orientation.</span></div>
+   <div><small>03 · Transform</small>Robot frame<span>Use the wrist pose at the instant the camera took the image.</span></div>
+  </div>
+  <div className="down">↓</div>
+  <div className="gate">Cup centre<span>Follow the tag’s negative x-axis by 79 mm to the centre of the cup base.</span></div>
+  <div className="down">↓</div>
+  <div className="steps viewpoints">{['−7°','Centre','+7°'].map((angle,i)=><div key={angle}><small>View {i+1}</small>{angle}<span>Filter and average</span></div>)}</div>
+  <div className="down">↓</div>
+  <div className="gate">Target XYZ<span>Take the median of each coordinate across views and publish the result to the planner.</span></div>
+ </figure></div>
 
 <h3>Three views of one tag</h3><p>We stop at the centre and 7° to either side. At each stop, OpenCV refines the four marker corners in up to 15 frames.</p>
 <details><summary>How we chose the viewing angles</summary>
@@ -39,31 +52,8 @@ export function PerceptionImplementation() {
     <p>We also tested capturing between 1 and 15 images per view. Most of the improvement came within the first 10 images. Collecting up to 15 gave us room to discard unreliable observations and still meet our minimum of eight valid samples per view.</p>
 
 </details>
-<h3>From pixels to robot coordinates</h3>
-<p>IPPE Square uses the tag size and corner pixels to estimate pose. When two poses fit, we check reprojection error and continuity with the preceding frame.</p>
-<p>TF2 gives the camera pose at the image timestamp. We rotate the 79 mm offset from tag to cup base into the robot frame before adding it to the tag position.</p>
-<p>We reject outliers within each view, average the remaining positions, then take the median of each coordinate across views. The arm receives the result on <code>/throw_target/pose</code> in <code>base_link</code>.</p>
- </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<details><summary>Pose estimation and ROS 2 output</summary>
+<p>IPPE Square can return two poses. We compare reprojection error and consistency with the previous frame. TF2 maps the estimate to <code>base_link</code> before we publish it on <code>/throw_target/pose</code>.</p>
+</details>
+</div>
 }
-

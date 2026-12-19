@@ -69,28 +69,24 @@ function Interpolation(){
 
 export function MotionHistory(){
  return <div className="motion">
- <h3>Three poses gave us a path</h3>
- <p>On 11 November we guided the arm by hand and recorded the backswing, release and follow-through. Stopping at the middle pose would kill the throw. Instead, we estimated each joint’s velocity there from its total angular displacement divided by the duration of both segments.</p>
- <p>That gave each cubic segment four constraints, the position and velocity at each end. The two segments shared a release velocity, so the arm could move smoothly through the middle pose. Acceleration could still jump at that join. We kept the jaws closed during these first dry runs.</p>
- <h3>Which joints did the throwing?</h3>
- <p>Our early V3 simulation looked plausible until we overlaid it on the TossingBot footage. Scrub through frames 48–71. Watch how far the elbow moves while the wrist turns. The object in this excerpt is unidentified.</p>
+ <h3>1 · Three poses, inconsistent landings</h3>
+ <p>We taught the UR7e three poses by hand. Two cubic curves joined the backswing, release and follow-through. They matched joint position and velocity at release, but acceleration could change abruptly.</p>
+ <p>The arm passed through the poses, yet successive throws landed too far apart. We needed a more repeatable release.</p>
+ <h3>2 · A more repeatable swing, with limited range</h3>
+ <p>We studied TossingBot’s motion frame by frame. The overlay shows why tracking the hand alone was misleading. Our first model barely moved the elbow.</p>
  <Audit/>
-<p>The elbow barely moved in our first model. Matching the wrist alone had hidden a different arm motion.</p>
-
- <h3>From 24 poses to 23 quintic segments</h3>
-<p>We fitted the shoulder, elbow and wrist to the footage. One camera leaves depth uncertain, so the fit gave us a starting path.</p>
- <p>Each fifth-degree segment has six coefficients. Matching position, velocity and acceleration at both ends uses all six. Neighbouring segments share those values, giving C² continuity. That removes an acceleration jump at each knot, though jerk can still change abruptly.</p>
+ <p>We fitted the shoulder, elbow and wrist at 24 poses. Quintic segments let us match acceleration as well as position and velocity between poses.</p>
+ <p>The footage inspired us to simplify the motion around release. We tried a short, nearly linear segment so a small difference in opening time would have less effect on launch velocity. The throws grouped more tightly, but the ball still fell short.</p>
  <Interpolation/>
  <details><summary>How we estimated the derivatives</summary>
  <p>For equally spaced poses with interval Δt, we used central differences at each interior knot. The first and last knots have zero velocity and acceleration.</p>
  <code>vᵢ = (qᵢ₊₁ − qᵢ₋₁) / (2Δt)</code><code>aᵢ = (qᵢ₊₁ − 2qᵢ + qᵢ₋₁) / Δt²</code>
  <p>The implementation fits each polynomial in normalised segment time u. Dividing its first derivative by Δt and its second derivative by Δt² converts them to rad/s and rad/s².</p></details>
- <h3>A good video fit made a poor throw</h3>
-<p>The first dry run sent the predicted release almost straight up. Retiming helped, but the video gave us no way to specify where the ball should land.</p>
- <h3>Starting at release and working backwards</h3>
- <p>Given a desired release position and velocity, what swing could produce them? Inverse kinematics gave the release pose. We used the translational Jacobian to solve for joint rates, coupling wrist speed to elbow speed.</p>
+ <h3>3 · The deterministic trajectory</h3>
+ <p>We started with the release position and velocity needed for the target. Inverse kinematics gave us the arm pose. The Jacobian mapped the desired ball velocity to joint rates.</p>
  <code>q(t) = qᵣ + σ(t) q̇ᵣ</code>
- <p>At release, σ is zero and its derivative is one. The joints follow one line in joint space. A half-cosine ramp builds speed, at full speed the arm coasts from 5 ms before release to 30 ms after it, then a second ramp brakes to rest. This generated swing became the base for the learned corrections.</p>
+ <p>We linearised the swing in joint space around release. The arm accelerates smoothly, holds constant joint rates from 5 ms before release to 30 ms after it, then brakes. In that window, each joint angle changes linearly with time.</p>
+ <p>We optimised the release pose and speed within the robot’s limits. Given the same target, this planner produces the same commanded swing. It is the baseline for both RL policies.</p>
  <h3>The arm followed the path and still threw short</h3>
  <p>We planned a 2.5 m throw. The arm tracked the path, yet the controller slowed the swing even at full speed. At the opening command, the flange was moving at about 1.35 m/s.</p>
  <figure><a href={new URL('./assets/speed.webp',import.meta.url).href} target="_blank" rel="noreferrer"><img width="2048" height="1253" style={{width:'100%',height:'auto'}} src={new URL('./assets/speed.webp',import.meta.url).href} alt="Speed scaling falls to 30 percent. Flange speed plateaus while a point 20 cm farther out moves faster."/></a>

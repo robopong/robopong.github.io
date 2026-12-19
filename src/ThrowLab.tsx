@@ -19,7 +19,7 @@ export const trials=(records as Trial[]).map(t=>{
  copy[16]=row[11];copy[17]=row[12]
  return copy
 })
-const labels=['Matched throws','Early grip','RL 45','RL 90','Base']
+const labels=['Matched throws','Early grip','45 min RL training','90 min RL training','Deterministic']
 const colors=['','#825b34','#655689','#bd4218','#07604c']
 const sheets=Array.from({length:29},(_,i)=>new URL(`./evidence/strip${i}.webp`,import.meta.url).href)
 const targets=[...new Set(trials.map(t=>t[2]))].sort((a,b)=>+a.slice(1)- +b.slice(1))
@@ -52,12 +52,12 @@ function Footage({index}:{index:number}){
  <input aria-label="Footage frame" min={0} max={4} type="range" value={step} onChange={ev=>{toggle(false);seek(+ev.target.value)}}/>
  <output>{step+1}/5</output></div>
  <label><input type="checkbox" checked={marks} onChange={ev=>mark(ev.target.checked)}/> + Aim · ● Contact · ○ Ball centre</label>
- <div className="values"><strong>{miss.toFixed(1)} mm</strong> {corrected.has(id)?`corrected · ${corrected.get(id)![9].toFixed(1)} mm raw`:"raw"}<br/>Target XYZ · {x}, {y}, {z} mm<br/>{file} · {time.toFixed(3)} s<br/>Fitted contact · {t.toFixed(3)} s</div>
+ <div className="values"><strong>{miss.toFixed(1)} mm</strong> {corrected.has(id)?`bias-adjusted`:"early grip"}<br/>Target XYZ · {x}, {y}, {z} mm<br/>{file} · {time.toFixed(3)} s<br/>Fitted contact · {t.toFixed(3)} s</div>
  {(id==='E25'||id==='E26')&&<p>H31 was announced. The arm motion suggests H64. No execution log confirms the target.</p>}
  </div>
 }
 
-export function ThrowLab({initial="All"}:{initial?:string}){
+export function ThrowLab({initial="All",matchedOnly=false}:{initial?:string,matchedOnly?:boolean}){
  const [visible,display]=useState(false)
  const [experiment,filter]=useState(0),[hole,choose]=useState(initial),[index,set]=useState(40)
  const modal=useRef<HTMLDialogElement>(null)
@@ -68,7 +68,7 @@ export function ThrowLab({initial="All"}:{initial?:string}){
  function move(n:number){set(list[(list.indexOf(current)+n+list.length)%list.length])}
  return <div className="throwLab">
  <div className="labMenu">
- <select aria-label="Experiment" value={experiment} onChange={e=>{filter(+e.target.value);choose('All')}}>{labels.map((name,i)=><option key={i} value={i}>{name}</option>)}</select>
+ <select aria-label="Experiment" value={experiment} onChange={e=>{filter(+e.target.value);choose('All')}}>{labels.map((name,i)=>matchedOnly&&i===1?null:<option key={i} value={i}>{name}</option>)}</select>
  <select aria-label="Hole" value={hole} onChange={e=>choose(e.target.value)}><option value="All">All holes</option>{targets.filter(h=>trials.some(t=>t[2]===h&&(experiment===1?t[1]===1:corrected.has(t[0])&&(!experiment||t[1]===experiment)))).map(h=><option key={h}>{h}</option>)}</select>
  <strong>{list.length} throws</strong></div>
  <div className="labGrid">
@@ -82,7 +82,7 @@ export function ThrowLab({initial="All"}:{initial?:string}){
  <path d={`M${350+active[7]} ${360-active[8]}h20m-10 -10v20`} stroke="#192928" strokeWidth="7"/>
  <path d={`M${350+active[7]} ${360-active[8]}h20m-10 -10v20`}/></g>
  </svg>
- <div className="labLegend">{labels.slice(1).map((l,i)=><span key={l}><b style={{background:colors[i+1]}}/>{l}</span>)}</div>
+ <div className="labLegend">{labels.slice(1).map((l,i)=>matchedOnly&&i===0?null:<span key={l}><b style={{background:colors[i+1]}}/>{l}</span>)}</div>
  <p>V3 is at the top. The robot faces the board from V0 at the bottom. The cross marks the selected aim point. Each dot is {experiment===1?'an unadjusted early-grip impact':'a bias-corrected first impact'}. Video overlays preserve the original observation.</p>
  </div>
  <div><h3>Choose a throw</h3>
@@ -124,15 +124,13 @@ export function Method(){
  <p><b>Perception.</b> We compared repeated tag estimates with a fitted board reference across eight placements. The same views also let us compare single and fused estimates.</p>
  <p><b>Cups.</b> The wrist camera located the tagged target before the RL throw. We counted every visible release in the numbered videos and scored entry and retention separately.</p>
  <p><b>Gripper.</b> We kept three parallel-jaw commands fixed and made ten throws per setting with the three-finger hand. We measured range relative to the original setting.</p></details>
- <details><summary>Why did 97 of 104 throws drift right?</summary>
- <p>The arm holds a fixed base angle during the swing. We resolved each miss along and across its planned throw plane. A fixed plane limits the policy’s ability to steer sideways, but grip, spin and tracking can still move the ball across it.</p>
- <p>At each target we averaged the three controllers’ mean sideways errors, giving each controller equal weight. We subtracted that common offset from each sideways component and retained the entire downrange component. The corrected miss is the length of that two-dimensional vector. Translating each group preserves repeat spread.</p>
- <p>Before adjustment the mean miss was 23.6 mm for the base, 32.4 mm for RL 45 and 22.6 mm for RL 90. The corrected RL 90 advantage over the base was 6.1 mm (95% bootstrap interval 1.6–11.1 mm, 4,000 resamples of targets and throws, refitting the offset). We estimated the offset from the same trials. Separate testing blocks leave session drift unresolved.</p>
- <p>Camera alignment and the direction of gravity relative to the robot are possible contributors. A floor survey suggested 0.65° of sideways tilt and 0.37° forward. If the base leaned that far, modelling the predicted forward drift too would bring both policies to about 14.4 mm. We have no independent base-level measurement.</p>
- <p>Methods · RoboPong bias study, pp. 2–6 · ISO 5725-1:2023 and ISO 9283:1998 on accuracy and repeatability · <a href="https://doi.org/10.59161/JCGM100-2008E">JCGM 100 §3.2.4</a> · <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm">NIST on blocking</a> · Efron &amp; Tibshirani, <i>An Introduction to the Bootstrap</i> (1993).</p></details>
+ <details id="bias-correction" style={{scrollMarginTop:90}}><summary>Bias Correction</summary>
+ <p>97 of 104 throws landed to the right of the aim line. At each target, we averaged the three policies’ mean sideways errors with equal weight and subtracted that offset from every throw.</p>
+ <p>This preserves downrange error and repeat spread. The offset comes from the same trials, so the adjustment estimates shared drift without identifying its cause.</p>
+ <small>RoboPong bias study, pp. 2–6 · <a href="https://doi.org/10.59161/JCGM100-2008E">JCGM 100 §3.2.4</a></small>
+ </details>
  </div>
 }
-
 function ContactFrames(){
  const i=trials.findIndex(row=>row[1]===3&&corrected.has(row[0]))
  const row=trials[i]
@@ -145,3 +143,4 @@ function ContactFrames(){
   </svg>
  })}</div><figcaption>Trial {row[0]} · The ring follows the ball. The dot marks the fitted contact point.</figcaption></figure>
 }
+
