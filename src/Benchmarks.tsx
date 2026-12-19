@@ -51,11 +51,11 @@ export function RelatedWork(){
  <h3>How far from the target?</h3>
  <p>Mean radial error here means the average straight-line distance from the aim point to first contact. Each of our eight targets carries the same weight. This differs from signed downrange error, where a long throw can cancel a short one.</p>
  <div className="ruler">{[
- ['RoboPong · RL 90, corrected',13.5],['RoboPong · RL 90, raw',22.6],['DARKO · tennis ball, tube',66.23],['DARKO · tennis ball, zero',121.07]
+ ['DARKO · tennis ball, tube',66.23],['DARKO · tennis ball, zero',121.07]
  ].map(([label,value])=><div key={label}><span>{label}</span><strong>{value} mm</strong><i style={{width:Number(value)/1.25+'%'}}/></div>)}</div>
  <p><a href="https://darko-project.eu/wp-content/uploads/deliverables/Darko_D4_6_Robot_control_for_dynamic_throwing_of_objects.pdf#page=10">DARKO, D4.6, Table 4</a> compared two acceleration strategies through release, with five or six trials per object and strategy. The tennis ball, distances, gripper and scoring setup differ from ours. These measurements give scale, not a head-to-head ranking.</p>
  <h3>What counts as a hit?</h3>
  <p><a href="https://arxiv.org/pdf/1903.11239#page=8">TossingBot, p. 8</a> learned a release correction to sort objects into 12 bins. It achieved 84.7% throwing accuracy on familiar objects and 82.3% on unfamiliar ones. A correct bin tells us where an object ended up, but not its distance from the centre.</p>
- <p>For RoboPong, 31 of 32 RL 90 impacts fell within 25 mm after adjustment, compared with 14 of 32 before it. This is a distance threshold on a board. We measured cup retention separately.</p>
+ <a href="#/results/reinforcement-learning">Compare our measured landing errors →</a>
  </>
 }

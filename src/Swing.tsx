@@ -4,19 +4,19 @@ import bank from './cups.json'
 import {trials} from './ThrowLab'
 const cups=['H23','H47','H113','H31'].map(h=>trials.find(t=>t[1]===2&&t[2]===h)!)
 
-const labels=['Base','RL 45','RL 90']
+const labels=['Calibrated','45 min training','90 min training']
 
 export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
  const [which,pick]=useState(0)
  const [mode,select]=useState(3), [zoom,focus]=useState(false)
  const trial=cups[which]
- const [board,compare]=useState(true),[attempt,cycle]=useState(0)
- const originals=[bank[which],bank[which+4],bank[which+8]]
+ 
+ const base=bank[which]
  const errors=[4,2,3].map(exp=>trials.filter(t=>t[1]===exp&&t[2]===trial[2]))
- const selected=errors.map(rows=>rows[attempt%rows.length])
+ const selected=errors.map(rows=>rows[0])
  // Shared release isolates endpoint differences. These curves are illustrations.
- const runs=board?selected.map(row=>{
-  const base=originals[0],last=base[base.length-1]
+ const runs=selected.map(row=>{
+  const last=base[base.length-1]
   return base.map(f=>{
    const t=Math.max(0,f[0]/last[0]),weight=t*t
    const point=f.slice()
@@ -25,17 +25,17 @@ export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
    point[9]+=weight*(.9+trial[15]/1000-last[9])
    return point
   })
- }):originals
+ })
  const ends=runs.map(f=>f[f.length-1])
- const miss=ends.map((f,i)=>board?selected[i][9]:Math.hypot(f[7]*1000-trial[13],f[8]*1000-trial[14]))
- const first=Math.min(...originals.map(r=>r[0][0])),lastTime=Math.max(...ends.map(r=>r[0]))
+ const miss=selected.map(row=>row[9])
+ const first=base[0][0],lastTime=ends[0][0]
  const mount=useRef<HTMLDivElement>(null), clock=useRef(200), play=useRef(false)
  const [time,set]=useState(200),[playing,toggle]=useState(false),[fail,error]=useState(false)
  const view=useRef({mode,zoom})
  view.current={mode,zoom}
  function startRun(){focus(false);clock.current=first;play.current=true;toggle(true)}
  function place(i:number){
-  pick(i);cycle(0);focus(false);clock.current=board?bank[i][0][0]:Math.min(...[0,4,8].map(k=>bank[k+i][0][0]));set(clock.current);toggle(true);play.current=true
+  pick(i);focus(false);clock.current=bank[i][0][0];set(clock.current);toggle(true);play.current=true
  }
  function pause(){play.current=false;toggle(false)}
  function seek(t:number){pause();clock.current=t;set(t)}
@@ -131,7 +131,7 @@ export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
     previous=mode;close=zoom;drawn=clock.current;dirty=false
     vessels.forEach((v,i)=>v.visible=!zoom||i===which)
     limit.visible=zoom
-    dots.forEach((list,i)=>list.forEach(dot=>dot.visible=board&&zoom&&(mode===3||mode===i)))
+    dots.forEach((list,i)=>list.forEach(dot=>dot.visible=zoom&&(mode===3||mode===i)))
     const arm=sample(mode===3?2:mode,drawn)
     joints.forEach((j,k)=>j.rotation.z=arm[k+1])
     jaws.forEach((j,k)=>j.position.x=(k?1:-1)*(.028+.013*Math.max(0,Math.min(1,drawn/65))))
@@ -153,21 +153,18 @@ export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
    dispose=()=>{renderer.setAnimationLoop(null);eye.disconnect();size.disconnect();scene.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.GridHelper){o.geometry.dispose();o.material.dispose()}});light.shadow.dispose();renderer.dispose();renderer.domElement.remove();el.onpointerup=el.onpointerdown=el.onpointermove=null}
   }).catch(()=>{if(!dead)error(true)})
   return ()=>{dead=true;dispose()}
- },[which,board,attempt])
+ },[which])
  if(fail)return <img src={new URL('./lab.webp',import.meta.url).href} alt="UR7e and the hexagonal target board"/>
  return <div className="viewer">
-  <div className="cupRow">{cups.map((c,i)=><button key={i} aria-pressed={which===i} onClick={()=>place(i)}>{c[2]}</button>)}<button onClick={()=>place((which+1+Math.floor(Math.random()*3))%4)}>Random cup</button></div>
-  <div className="replayChoice">{['Corrected replay','MuJoCo'].map((name,i)=><button key={name} aria-pressed={board===(i===0)} onClick={()=>{compare(i===0);cycle(0);startRun()}}>{name}</button>)}
-  {board&&<button onClick={()=>{cycle(attempt+1);startRun()}}>Next trials →</button>}</div>
-  <div className="simTabs">{[...labels,'Overlay'].map((n,i)=><button key={n} aria-pressed={mode===i} onClick={()=>{select(i);startRun()}}>{n}</button>)}</div>
-  <div className="canvas" ref={mount} aria-label={(board?"Corrected replay at ":"MuJoCo replay at ")+trial[2]+". Drag to rotate."}/>
-  <div className="cupData">{trial[2]} · {board?'Corrected endpoints · illustrative flight':'Simulated crossings'} · 26 mm allowance</div>
-  <div className="simScores" aria-live="polite">{labels.map((n,i)=><span key={n}>{n}{board?' #'+selected[i][0]:''} <b>{Math.abs(26-miss[i]).toFixed(1)} mm {miss[i]<=26?'inside':'outside'}</b></span>)}</div>
+  <div className="canvas" ref={mount} aria-label="Select a cup or drag to rotate the arm"/>
+  <div className="simNote">Tap a cup to aim · Drag to rotate</div>
+  <div className="simScores">{labels.map((n,i)=><button key={n} aria-pressed={mode===i} onClick={()=>{select(mode===i?3:i);startRun()}}>{n}<b>{miss[i].toFixed(1)} mm</b></button>)}</div>
+  <div className="simNote">Distance from centre · One real throw per policy, adjusted for shared bias. Flight paths are illustrative.</div>
   <div className="controls"><button onClick={()=>{if(zoom)focus(false);if(playing)return pause();if(clock.current>=lastTime)return startRun();play.current=true;toggle(true)}}>{playing?'Pause':time>=lastTime?'Replay':'Play'}</button>
-  <input type="range" min={first} max={lastTime} aria-label="Milliseconds relative to simulated separation" value={time} onChange={e=>{focus(false);seek(+e.target.value)}}/>
+  <input type="range" min={first} max={lastTime} aria-label="Replay time relative to release" value={time} onChange={e=>{focus(false);seek(+e.target.value)}}/>
   <output>{time>0?'+':''}{time} ms</output></div>
-  <button className="cue" onClick={()=>{focus(!zoom);seek(zoom?190:lastTime)}}>{zoom?'See full swing':'Inspect landing'}</button> · Drag to rotate
-  {inspect&&<button className="cue" onClick={()=>{pause();inspect(trial[2])}}>View {trial[2]} footage ↓</button>}
-  <div className="simNote">{zoom?(board?'Rings mark selected trials. Dots show all trials. Gold is the clearance boundary.':'Rings mark simulated crossings. Gold is the clearance boundary.'):'Separation at 0 ms · Replay stops at the target plane.'}</div>
+  <button className="cue" onClick={()=>{focus(!zoom);seek(zoom?190:lastTime)}}>{zoom?'See full swing':'Inspect landing'}</button>
+  <button className="cue" onClick={()=>place((which+1)%4)}>Change cup</button>
+  {inspect&&<button className="cue" onClick={()=>{pause();inspect(trial[2])}}>See footage ↓</button>}
  </div>
 }

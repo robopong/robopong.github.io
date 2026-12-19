@@ -70,15 +70,15 @@ function ServoConnectionDiagram() {
 
 export function HardwareImplementation() {
   return <>
-    <h3>1. Gripper parts</h3>
-    <p>The gripper uses one printed wrist plate and three direct-drive finger modules. Each module contains one servo, one cradle, two retaining bars, and one finger.</p>
-    <p><strong>DD</strong> stands for <strong>Direct Drive</strong>. Each finger mounts directly to its servo horn, and the part labels use the DD prefix.</p>
-    <p>Download the STL for each printed part and the full gripper assembly under <a href="#/resources">Resources</a>.</p>
+<details><summary>Parts, servos and assembly order</summary>
+
+
+
     <div className="report-figure-grid">
       {parts.map(({ name, image, description }) => <ReportFigure key={name} src={image}
         alt={`CAD view of ${name}.`} caption={<><strong>{name}</strong><br/>{description}</>}/>)}
     </div>
-    <h3>2. Exploded assembly</h3>
+
     <ReportFigure wide src={new URL('./assets/implementation/exploded-gripper.webp', import.meta.url).href}
       alt="Exploded CAD view of the Hand-E housing, wrist plate, and all three separated direct-drive finger modules."
       caption="The Hand-E housing sits above the wrist plate. The three modules separate around the plate to expose their cradles, servos, retaining bars, output horns, and fingers. Fasteners are shown in the parts gallery."/>
@@ -90,7 +90,8 @@ export function HardwareImplementation() {
     <ReportFigure src={new URL('./assets/implementation/assembled-gripper.webp', import.meta.url).href}
       alt="Assembled CAD view of the three modules mounted to the plate with a ping-pong ball between the fingers."
       caption="Assembled gripper with a 40 mm ping-pong ball."/>
-    <h3>3. Power and computer connections</h3>
+</details><a href="#/resources/cad">Download the print files →</a><h3>Power and control</h3>
     <ServoConnectionDiagram/>
   </>
 }
+

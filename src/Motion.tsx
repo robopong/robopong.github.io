@@ -8,11 +8,11 @@ export function SystemFlow(){
  <figure className="pipeline" aria-label="RoboPong data and control flow">
   <div className="steps">
    <a href="#/implementation/perception"><small>01 · Sense</small>Wrist camera<span>Read the selected ArUco tag from three views.</span></a>
-   <div><small>02 · Localise</small>Cup centre<span>Transform the rim centre into robot base coordinates (x, y, z).</span></div>
+   <div><small>02 · Localise</small>Cup centre<span>Map the cup base into robot coordinates.</span></div>
    <a href="#/implementation/trajectory-planning"><small>03 · Plan</small>Release state<span>Solve for range, direction, height and release velocity.</span></a>
   </div>
   <div className="down">↓</div>
-  <a className="gate" href="#/implementation/reinforcement-learning">Base swing or learned correction <span>Choose the base, RL 45 or RL 90. Check the approach, joint limits and clearance before execution.</span></a>
+  <a className="gate" href="#/implementation/reinforcement-learning">Base swing or learned correction <span>Apply the selected policy. Check the approach, joint limits and clearance before execution.</span></a>
   <div className="fork"><b>↓</b><b>↓</b></div>
   <div className="channels">
    <div><small>Arm · ROS 2</small>UR7e<span>Pick up the ball and move to the start pose. Send the swing as one timed action goal.</span></div>
@@ -22,11 +22,11 @@ export function SystemFlow(){
   <div className="gate">Ball in flight<span>The arm follows through. After separation the controller can no longer correct the shot.</span></div>
   <div className="down">↓</div>
   <div className="channels">
-   <a href="#/results/full-stack"><small>Demo</small>Tagged cup<span>Did the ball stay in?</span></a>
+   <a href="#/results/full-stack"><small>Demo</small>Tagged cup<span>Did the ball enter?</span></a>
    <a href="#/results/trajectory-planning"><small>Offline evaluation</small>Hexboard<span>Fit the incoming and outgoing arcs at 240 fps. Compare first contact with the commanded target.</span></a>
   </div>
  </figure>
- <p>The two learned policies were trained in MuJoCo. On the robot, the selected policy modifies the planned swing before execution. The overhead footage is used for analysis after the throw.</p>
+
  </div>
 }
 
@@ -75,10 +75,10 @@ export function MotionHistory(){
  <h3>Which joints did the throwing?</h3>
  <p>Our early V3 simulation looked plausible until we overlaid it on the TossingBot footage. Scrub through frames 48–71. Watch how far the elbow moves while the wrist turns. The object in this excerpt is unidentified.</p>
  <Audit/>
- <p>Across frames 48–66 the upper arm swept about 49° in the image, compared with 10° in V3. The apparent wrist angle changed by 86° in the footage and 148° in V3. Our wrist was doing too much of the work. After frame 66 the filmed arm returned while V3 held its pose.</p>
- <p>One camera projection fitted across the first 19 frames left an RMS error of 19 px at the three arm landmarks and 36 px at the grasp point. Frames 61 and 62 bracket visible separation. They cannot tell us the exact instant the jaws opened.</p>
+<p>The elbow barely moved in our first model. Matching the wrist alone had hidden a different arm motion.</p>
+
  <h3>From 24 poses to 23 quintic segments</h3>
- <p>On 17 November we fitted the shoulder, elbow and first wrist joint under an orthographic camera model. The later fit had 2.3 px held-out reprojection error. That is a different evaluation from the V3 overlay above. A close match in the image still leaves depth ambiguous.</p>
+<p>We fitted the shoulder, elbow and wrist to the footage. One camera leaves depth uncertain, so the fit gave us a starting path.</p>
  <p>Each fifth-degree segment has six coefficients. Matching position, velocity and acceleration at both ends uses all six. Neighbouring segments share those values, giving C² continuity. That removes an acceleration jump at each knot, though jerk can still change abruptly.</p>
  <Interpolation/>
  <details><summary>How we estimated the derivatives</summary>
@@ -86,33 +86,41 @@ export function MotionHistory(){
  <code>vᵢ = (qᵢ₊₁ − qᵢ₋₁) / (2Δt)</code><code>aᵢ = (qᵢ₊₁ − 2qᵢ + qᵢ₋₁) / Δt²</code>
  <p>The implementation fits each polynomial in normalised segment time u. Dividing its first derivative by Δt and its second derivative by Δt² converts them to rad/s and rad/s².</p></details>
  <h3>A good video fit made a poor throw</h3>
- <p>The 13.8 s dry run peaked at only 0.46 rad/s. Its estimated launch angle was 79.7°, almost straight up. We retimed the same path under 2.9 rad/s and 14 rad/s² limits and searched for a better release point. We also had to get to the backswing without hitting the wall or table. The arm rose upright, turned its base and wrists, then lowered into position.</p>
+<p>The first dry run sent the predicted release almost straight up. Retiming helped, but the video gave us no way to specify where the ball should land.</p>
  <h3>Starting at release and working backwards</h3>
- <p>On 19 November we changed the question. Given a desired release position and velocity, what swing could produce them? Inverse kinematics gave the release pose. We used the translational Jacobian to solve for joint rates, coupling wrist speed to elbow speed.</p>
+ <p>Given a desired release position and velocity, what swing could produce them? Inverse kinematics gave the release pose. We used the translational Jacobian to solve for joint rates, coupling wrist speed to elbow speed.</p>
  <code>q(t) = qᵣ + σ(t) q̇ᵣ</code>
  <p>At release, σ is zero and its derivative is one. The joints follow one line in joint space. A half-cosine ramp builds speed, at full speed the arm coasts from 5 ms before release to 30 ms after it, then a second ramp brakes to rest. This generated swing became the base for the learned corrections.</p>
  <h3>The arm followed the path and still threw short</h3>
- <p>Our 21 November plan called for a 5.06 m/s release to reach 2.5 m. The robot tracked the path within 0.001 rad, yet its speed scaling dropped to 30% with the slider at 100%. On our setup the flange speed levelled off near 1.35 m/s. The arm was following the right path on a slower clock.</p>
- <div className="limit"><strong>1.31 m/s</strong> planned peak flange speed <span>97% of the observed 1.35 m/s limit</span></div>
- <p>Which point on the tool matters? With a rotating wrist, speed at the flange differs from speed at the tool centre point (TCP). Our solver used a reference 200 mm along the tool. The Hand-E held the ball 142.5 mm from the flange. At the longest setting the solver reference reached 2.18 m/s while the simulated ball at jaw release travelled at 1.91 m/s.</p>
- <p>We searched for a release shape that could run without triggering the slowdown. Each candidate had to meet the joint limits, keep the hand at least 30 cm horizontally from the base axis, clear the wall, floor and arm, and pass the release checks. The revised swing reached about 1.70 m in simulation.</p>
-  <h3>A swing for the distances in between</h3><p>We calibrated ten swings from 0.80 to 1.70 m, spaced 10 cm apart. For a target at 1.24 m we interpolate 40% of the way from the 1.20 m row to the 1.30 m row in reach and speed fraction. We solve the swing again at that reach, then apply the speed fraction. For a fraction f, joint speeds scale by f, accelerations by f² and coast times by 1/f. This preserves the path. We never average joint trajectories. The base turns the plane of the throw toward the target. The planner checks motion limits before execution.</p>
+ <p>We planned a 2.5 m throw. The arm tracked the path, yet the controller slowed the swing even at full speed. At the opening command, the flange was moving at about 1.35 m/s.</p>
+ <figure><a href={new URL('./assets/speed.webp',import.meta.url).href} target="_blank" rel="noreferrer"><img width="2048" height="1253" style={{width:'100%',height:'auto'}} src={new URL('./assets/speed.webp',import.meta.url).href} alt="Speed scaling falls to 30 percent. Flange speed plateaus while a point 20 cm farther out moves faster."/></a>
+ <figcaption>UR7e · v4 swing · run1.csv. Zero marks the open command. Orange tracks a point 200 mm from the flange, not the free ball. Tap to enlarge.</figcaption></figure>
+ <h3>Why a longer hand can throw farther</h3>
+ <p>The tool centre point (TCP) is the point we plan around. On this setup the flange speed plateaued, but the wrist kept rotating. A point farther from the rotation axis sweeps a longer arc in the same time.</p>
+ <div className="chain">v<sub>ball</sub> = v<sub>flange</sub> + ω × r</div>
+ <p>The Hand-E held the ball 142.5 mm from the flange. Our solver used a 200 mm reference. Extending the grip can add forward velocity when the wrist rotates in the right direction. <a href="#/results/initial-custom-gripper-tests">See the range test →</a></p>
+ <h3>Planning within the limit</h3>
+ <p>We changed the release pose and wrist motion to keep the planned flange peak near 1.31 m/s. We checked joint speeds and clearance, then calibrated swings from 0.80 to 1.70 m. For a target between rows, we interpolate reach and speed fraction and solve the swing again.</p>
+
+
+
+
  </div>
 }
 
 export function Controller(){
  return <div className="motion">
  <h3>How 125 Hz reaches the robot</h3>
- <p>Both the generated base swing and the learned swing use the same ROS 2 adapter. The planner evaluates all six joints every 8 ms, giving 125 samples per second. It inserts the exact jaw command, release and end times, even when they fall between grid points.</p>
+<p>The planner samples all six joints every 8 ms and inserts the exact opening and release times between samples.</p>
  <div className="packet"><small>One swing · one action goal</small>
  <code>control_msgs/action/FollowJointTrajectory</code>
  <code>/scaled_joint_trajectory_controller/follow_joint_trajectory</code>
  <div><span>100 ms</span><span>108 ms</span><span>116 ms</span><span>124 ms</span><span>…</span></div>
- <p>Each point carries six positions, six velocities, six accelerations and a time from the start of the goal.</p></div>
- <p>In <code>fitted_ros.py</code>, <code>make_trajectory()</code> packs the points into one <code>trajectory_msgs/JointTrajectory</code> with a 100 ms lead-in. The node calls <code>send_goal_async()</code> once for the swing. The scaled JointTrajectoryController interpolates and schedules the points on the robot’s scaled clock. The 125 Hz figure describes the planned samples. It says nothing about the motor servo rate.</p>
- <p>The earlier quintic fit only needed its knots and release point. A controller using quintic interpolation can reconstruct each segment from its endpoint position, velocity and acceleration. The half-cosine swing and learned corrections use dense samples instead.</p>
+ </div><p>We send one timed <code>JointTrajectory</code> goal to the scaled JointTrajectoryController. The points inside that goal are sampled at 125 Hz. The controller interpolates between them.</p>
+
+
  <h3>How the fingers keep up</h3>
- <p>The Hand-E takes about 34 ms to open. We schedule the command that much ahead of release. The node watches <code>/joint_states</code> and projects the measured joint angles onto the line from the pose 80 ms before the command to the command pose. When the arm reaches that point it sends one open request over the Robotiq socket on port 63352.</p>
- <p>This keeps the trigger tied to arm motion when execution slows. Action feedback provides a backup if the desired trajectory time passes the command by 50 ms. The jaw opening delay itself can still vary.</p>
+<p>The Hand-E needs about 34 ms to open. We trigger it early by checking measured joint positions against the planned swing. If the arm slows, the trigger follows the arm.</p>
+
  </div>
 }

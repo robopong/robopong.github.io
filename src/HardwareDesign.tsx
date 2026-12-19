@@ -57,8 +57,8 @@ export function HardwareDesign() {
     </div>
     <ReportComparison label="Gripper design iterations and tradeoffs"
       columns={['Design', 'What we changed', 'Pros', 'Cons']} rows={designs}/>
-    <h3>Three-Finger Gripper Concepts</h3>
-    <p>We considered both alternatives before moving into CAD with the direct-drive design.</p>
+<details><summary>Why we ruled out gears and tendons</summary>
+
     <div className="report-figure-grid">
       <div>
         <h4>Gear-driven gripper</h4>
@@ -77,13 +77,14 @@ export function HardwareDesign() {
           caption="Tendon-driven concept sketch."/>
       </div>
     </div>
-    <h3>Final Gripper Design</h3>
+</details>
     <h4>Direct-drive gripper</h4>
     <p>The two side fingers hold the ball, while the rear finger supports it during the forward swing. Each finger mounts directly to its own servo, so we can tune its position independently.</p>
     <ReportFigure
       src={new URL('./assets/hardware/three-finger-detail.webp', import.meta.url).href}
       alt="Alternate CAD view of the assembled gripper, servo mounts, and fingers surrounding the ball."
       caption="Assembled CAD view showing the fingers around the 40 mm ball."/>
-    <p>We chose direct drive because mounting each finger to its own servo horn simplified the build and left us the most time to implement and test the gripper on the robot. The rear finger supported the ball during the swing, and we could command when the fingers opened.</p>
+
   </>
 }
+

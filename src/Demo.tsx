@@ -33,7 +33,7 @@ export function DemoHero({inspect}:{inspect:(h:string)=>void}){
   return ()=>observer.disconnect()
  },[sim])
  return <div className="heroScreen">
- <div className="heroSwitch"><button aria-pressed={!sim} onClick={()=>show(false)}>Real robot</button><button aria-pressed={sim} onClick={()=>show(true)}>Compare throws in 3D</button></div>
+ <div className="heroSwitch"><button aria-pressed={!sim} onClick={()=>show(false)}>Real robot</button><button aria-pressed={sim} onClick={()=>show(true)}>Compare throws in 3D →</button></div>
  {sim?<Swing inspect={inspect}/>:<div className="cupCut">
   <video aria-label="UR7e throw and synchronized cup detail in slow motion" controls muted loop playsInline ref={video}
    poster={new URL('./assets/full-stack/cover.webp',import.meta.url).href}
@@ -46,8 +46,6 @@ export function DemoHero({inspect}:{inspect:(h:string)=>void}){
 export function PerceptionStory(){
  return <article className="findCup"><h2>Which cup is the robot aiming for?</h2>
  <div className="findGrid"><TagView/><div><p>The square beside each cup tells the robot which one to pick. Select a tag to see the four corners OpenCV detected in a frame from our demo. The green box marks the original demo target.</p>
- <p>The wrist camera sees the tag head-on and from two more stops, 7° to either side. At each stop we collect up to 15 frames. The known size of the square lets us estimate its pose from the four corners in each image.</p>
- <p>We transform each pose into the robot’s base frame, then move 79 mm along the marker’s negative x-axis to locate the cup base. We reject outliers, average the remaining observations per stop and take the median of each coordinate across stops.</p>
  <a href="#/implementation/perception">Follow the estimate into ROS 2 →</a></div></div></article>
 }
 
