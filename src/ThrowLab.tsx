@@ -96,23 +96,52 @@ export function ThrowLab({initial="All"}:{initial?:string}){
  </div>
 }
 
+const steps=[
+ ['Locate the board','The wrist camera observed ArUco tags with known positions on the hexagon. We fitted the board pose from the tag corners, then transformed the hole centres into the robot’s base_link frame. Each target had a hole ID and an XYZ coordinate.'],
+ ['Command a throw','We selected a hole, sent its XYZ coordinates to the planner and announced the hole and attempt on the recording. The UR7e turned toward that point and executed the selected swing. We repeated the throw before moving to another target.'],
+ ['Record first contact','A third camera, the overhead phone, recorded the board at 240 frames per second. It did not guide the arm. We aligned the footage with the 121-hole map using the known 351.5 mm edge length and projected the commanded point onto that plane.'],
+ ['Between two frames','Colour tracking gave us the ball centre before and after the bounce. We fitted two arcs that share a contact time and position. At contact, we projected the centre down one ball radius (20 mm). Holding out a nearby frame let us check the fit.'],
+ ['Check the labels','We matched the spoken labels to the experiment record and clip order. Astra helped review frames and labels. The trajectory fit supplied the coordinates. Labels without execution logs remain provisional.'],
+ ['Compare like targets','The first 33 trials used an earlier grip. Eight more had no matched baseline at H39. That left 104 throws across eight common targets. Each controller ran in a separate block, so conditions may have drifted between sessions.']
+]
+function Walkthrough(){
+ const [step,go]=useState(0)
+ return <details className="walk"><summary>From board coordinates to first contact</summary>
+ <div className="walkTools"><button aria-label="Previous step" disabled={!step} onClick={()=>go(step-1)}>←</button>
+ <span>Step {step+1} of {steps.length}</span>
+ <button aria-label="Next step" disabled={step===steps.length-1} onClick={()=>go(step+1)}>→</button></div>
+ <div aria-live="polite"><h3>{steps[step][0]}</h3><p>{steps[step][1]}</p>{step===3&&<ContactFrames/>}</div>
+ <div className="stepDots">{steps.map(([name],i)=><button key={name} onClick={()=>go(i)} aria-label={name} aria-pressed={step===i}/>)}</div></details>
+}
 export function Method(){
  return <div className="study">
- <h3>How we measured a throw</h3>
+ <p>We varied the target and the swing in blocks. The board test measures where the ball lands relative to a commanded point. The cup test adds the task of finding the target.</p>
  <div className="setup"><img src={new URL('./evidence/lab.webp',import.meta.url).href} alt="UR7e on its pedestal, overhead recording phone and perforated hexboard"/>
  <span style={{left:'23%',top:'36%'}}>1</span><span style={{left:'34%',top:'81%'}}>2</span><span style={{left:'79%',top:'42%'}}>3</span></div>
- <ol><li><b>Overhead phone.</b> Audio narrowed the search window. We tracked the orange ball on both sides of the first bounce.</li>
- <li><b>Hexboard.</b> Six 351.5 mm edges and 121 holes gave us a common plane. We registered the recordings to board coordinates and projected the commanded XYZ onto that plane. The photograph behind the dots is a rectified reference view shared across placements.</li>
- <li><b>UR7e.</b> We changed the grip, controller and target between blocks. Only 104 throws across eight common targets enter the three-controller comparison. We set aside 33 early-grip throws and eight H39 throws without a matched base group.</li></ol>
- <h3>Between two frames</h3>
- <details><summary>Tracking, frame checks and trial labels</summary><p>We used the ball’s colour to track its centre. We left out a frame near the bounce, fitted separate incoming and outgoing arcs with a shared contact point and time, then checked where the fit predicted the missing observation. At contact we placed the centre one ball radius above the board and projected down 20 mm.</p>
- <p>The dashed trace links five observed centres. The dot shows the fitted point on the surface, so the two can appear displaced in an angled view. Times refer to video playback. The loop is slowed for inspection. Rim strikes and camera calibration can shift the estimate.</p>
- <p>We used Astra to help review frames and trial labels. The numerical estimates came from the camera model and trajectory fits. Trial labels come from the experiment record, speech and clip order. Where logs were missing, labels remain provisional.</p>
- </details><details><summary>Why did 97 of 104 throws drift right?</summary>
+ <p className="setupKey">1 · Overhead phone　 2 · Hexboard　 3 · UR7e</p>
+ <Walkthrough/>
+ <details><summary>Perception, cup entry and gripper tests</summary>
+ <p><b>Perception.</b> We compared repeated tag estimates with a fitted board reference across eight placements. The same views also let us compare single and fused estimates.</p>
+ <p><b>Cups.</b> The wrist camera located the tagged target before the RL throw. We counted every visible release in the numbered videos and scored entry and retention separately.</p>
+ <p><b>Gripper.</b> We kept three parallel-jaw commands fixed and made ten throws per setting with the three-finger hand. We measured range relative to the original setting.</p></details>
+ <details><summary>Why did 97 of 104 throws drift right?</summary>
  <p>The arm holds a fixed base angle during the swing. We resolved each miss along and across its planned throw plane. A fixed plane limits the policy’s ability to steer sideways, but grip, spin and tracking can still move the ball across it.</p>
  <p>At each target we averaged the three controllers’ mean sideways errors, giving each controller equal weight. We subtracted that common offset from each sideways component and retained the entire downrange component. The corrected miss is the length of that two-dimensional vector. Translating each group preserves repeat spread.</p>
  <p>Before adjustment the mean miss was 23.6 mm for the base, 32.4 mm for RL 45 and 22.6 mm for RL 90. The corrected RL 90 advantage over the base was 6.1 mm (95% bootstrap interval 1.6–11.1 mm, 4,000 resamples of targets and throws, refitting the offset). We estimated the offset from the same trials. Separate testing blocks leave session drift unresolved.</p>
  <p>Camera alignment and the direction of gravity relative to the robot are possible contributors. A floor survey suggested 0.65° of sideways tilt and 0.37° forward. If the base leaned that far, modelling the predicted forward drift too would bring both policies to about 14.4 mm. We have no independent base-level measurement.</p>
  <p>Methods · RoboPong bias study, pp. 2–6 · ISO 5725-1:2023 and ISO 9283:1998 on accuracy and repeatability · <a href="https://doi.org/10.59161/JCGM100-2008E">JCGM 100 §3.2.4</a> · <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm">NIST on blocking</a> · Efron &amp; Tibshirani, <i>An Introduction to the Bootstrap</i> (1993).</p></details>
  </div>
+}
+
+function ContactFrames(){
+ const i=trials.findIndex(row=>row[1]===3&&corrected.has(row[0]))
+ const row=trials[i]
+ return <figure><div className="examples">{[1,2,3].map(n=>{
+  const [,x,y]=row[12][n]
+  return <svg key={n} viewBox="0 0 256 256" role="img" aria-label={'Tracked ball in frame '+(n+1)}>
+   <image x={-256*n} y={-256*(i%5)} width="1280" height="1280" href={sheets[Math.floor(i/5)]}/>
+   <circle cx={x} cy={y} r="20" fill="none" stroke="white" strokeWidth="2"/>
+   <circle cx={row[11][0]} cy={row[11][1]} r="6" fill="#a33112" stroke="white"/>
+  </svg>
+ })}</div><figcaption>Trial {row[0]} · The ring follows the ball. The dot marks the fitted contact point.</figcaption></figure>
 }

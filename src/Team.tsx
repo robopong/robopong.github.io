@@ -5,13 +5,13 @@ export const team = [
     name: 'Vedant Agrawal',
     face: 'happy',
     bio: 'Vedant is a final-year master’s student pursuing robot learning and controls using diffusion policies and RL. He graduated as a manufacturing scientist from IIT Kharagpur. His previous work spans the domains of machine learning and software development. His expertise lies in advanced production planning and execution systems for manufacturing and job shop scheduling. Vedant has previously built manufacturing data pipelines and sold custom jobwork data to frontier labs for robot learning.',
-    contribution: 'Vedant developed the trajectory planner for the robot’s throws.',
+    contribution: 'Vedant developed the throw planner and helped manage the project.',
   },
   {
     name: 'Lakshya Saraf',
     face: 'wink',
     bio: 'Lakshya is a mechanical engineering MEng student with a focus on robotics. He is also working on diffusion policies and implementing DSRL on a 7-DOF arm with the Icon Lab. He has experience with autonomous underwater vehicles, manipulators like the UR5 and SO-101 arms, and autonomous driving and frontier navigation on TurtleBots.',
-    contribution: 'Lakshya developed the reinforcement learning approaches for 2D and 3D throws.',
+    contribution: 'Lakshya developed the 2D and 3D learning policies and helped sequence the final demo and presentation. With Vedant, he optimised the throw trajectory, trained the policies, designed the perception and throw tests, and integrated the robot for the demo.',
   },
   {
     name: 'Aarav Bathija',
@@ -42,6 +42,12 @@ export function TeamProfile({ member }: { member: typeof team[number] }) {
       <p>{member.bio}</p>
       <h3><Highlight>Individual Contribution</Highlight></h3>
       <p>{member.contribution}</p>
+      {member===team[0]&&<>
+       <h3>Shared with Lakshya</h3>
+       <p>Vedant and Lakshya worked together on the physics and optimisation of the swing, trained the RL policies, designed the throwing and perception experiments, and integrated the full robot stack for the demo.</p>
+       <p><em>After several all-nighters with Astroboy, the robotics lab feels like a second home. xD</em></p>
+      </>}
     </section>
   </>
 }
+

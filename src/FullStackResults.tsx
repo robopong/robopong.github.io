@@ -22,7 +22,7 @@ export function FullStackResults() {
   }
   return <div className="full-stack-results">
 
-    <p>With wrist-camera targeting and the RL policy, two balls stayed in through the end of the clip. Three bounced out. One tipped the cup and spilled.</p>
+    <p><strong>6/6 cup entries · 2/6 retained</strong></p><p>The wrist camera located the cups and the RL policy controlled the swing. Two balls stayed in through the end of the clip. Three bounced out. One tipped the cup and spilled.</p>
     <div className="cupCut">
       <video controls playsInline muted ref={player} aria-label="Setup and all six throws with synchronized close-ups"
         src={new URL('./assets/full-stack/full.mp4',import.meta.url).href}

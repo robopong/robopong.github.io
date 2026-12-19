@@ -93,6 +93,9 @@ export function PerceptionResults() {
         <tr><th scope="row">Maximum horizontal error</th><td>2.50 cm</td><td>2.40 cm</td></tr>
         <tr><th scope="row">Median repeatability (RMS scatter)</th><td>0.02 cm</td><td>0.03 cm</td></tr>
       </tbody>
+    <h3>How to read the maps</h3>
+    <p>Each patch shows error at one part of the workspace. Radial error shifts a throw long or short. Tangential error turns the arm to one side. Height error changes where the flight meets the rim.</p>
+    <p>The average sideways shift in the throwing region was about 18 mm. Even a very tight cluster can miss if the camera keeps pointing the arm at the same wrong spot. Repeating the scan helps with scatter. Correcting the shift requires checking the camera mount.</p>
     <ReportFigure src={media.heatmap} wide alt="Horizontal error and repeatability across the board" caption="The most consistent shift was sideways." />
     </table>
 

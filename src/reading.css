@@ -81,3 +81,55 @@ html{scrollbar-gutter:stable}
 .perception-results img[src*="error-heatmaps"]{aspect-ratio:1056/1596;max-width:700px;margin:auto}
 .perception-results img[src*="view-comparison"]{aspect-ratio:1275/540}
 .perception-results img[src*="mount-comparison"]{aspect-ratio:1275/390}
+
+.shell .report{max-width:1480px}
+.reader{display:grid;grid-template-columns:minmax(185px,21%) minmax(0,1fr);gap:4vw;align-items:start}
+.textColumn{min-width:0}
+.shell .reader .jumpbar{display:flex;flex-direction:column;align-items:stretch;top:24px;max-height:73vh;margin:0;padding:12px 0;border:0;gap:4px}
+.shell .reader .jumpbar a{white-space:normal;border-radius:9px;padding:11px 14px;font-size:16px;line-height:1.25;letter-spacing:-.02em}
+.shell .reader .jumpbar a:not([aria-current],:hover){background:transparent;opacity:.85}
+.shell .reader .block{padding:42px 0;scroll-margin-top:28px}
+.shell .reader .block:first-child{padding-top:12px}
+.shell .reader .block h2{font-size:clamp(30px,3.4vw,51px);line-height:1.08}
+.shell .block .protocol{display:inline-flex;font-size:15px;color:#245348;background:#dfebe1;border-radius:30px;padding:6px 14px;margin:0 0 20px;text-decoration:none}
+.shell .report .block details{padding:0 18px;background:#e9eee7;border-radius:14px;display:flow-root}
+.shell .report .block details>summary{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:14px;list-style:none;text-decoration:none;color:#173d35;line-height:1.3}
+.block summary::-webkit-details-marker{display:none}
+.block details>summary:after{content:'＋';background:#d6e2d6;padding:6px;border-radius:50%;font-size:17px;line-height:1}
+.block details[open]>summary:after{content:'−';padding-inline:10px}
+.walkTools,.stepDots{display:flex;align-items:center;gap:12px;justify-content:center;margin:12px 0}
+.walkTools button{background:#16463c;color:white;border-radius:24px;font-size:21px;padding:6px 16px;cursor:pointer}
+.walkTools button:disabled{opacity:.35}
+.stepDots button{display:block;background:#bccac0;width:12px;height:12px;border-radius:7px;padding:0;cursor:pointer}
+.stepDots button[aria-pressed=true]{background:#b53d15;width:30px}
+.setupKey{font-size:15px}
+.pairGrip,.physics,.compareWork{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.pairGrip{grid-template-columns:1fr 1fr;font-size:16px}
+.pairGrip .report-figure img{height:155px;border-radius:14px;margin-bottom:8px}
+.physics>div,.compareWork>div{border-radius:16px;background:#e4ebe4;color:#193c34;padding:20px;font-size:16px;line-height:1.45}
+.physics b,.compareWork b{display:block;margin-bottom:8px}
+.compareWork b{font-size:clamp(28px,3vw,50px);letter-spacing:-.05em}
+.compareWork>div:last-child{background:#19473e;color:white}
+.flight .opening .priorHook{font-size:clamp(15px,1.25vw,19px);color:#37554d}
+.hardware .ruler .scale{grid-column:1/-1;display:block;margin:0;background:#dfe6df;border-radius:10px}
+.resources .block ul{display:grid;gap:10px;padding:0;list-style:none}
+.resources .block li{background:#e6ede5;border-radius:14px;padding:14px 18px;font-size:15px;color:#46635c}
+.shell.resources .block li a{display:block;color:#173f36;text-decoration:none;font-weight:600;font-size:18px}
+.resources .block li:has(a:hover){background:#d2e2d7}
+.resources .block a[download]:after{content:' ↓';float:right}
+@media(max-width:840px){
+.reader{display:block}
+.shell .reader .jumpbar{flex-direction:row;top:0;max-height:none;align-items:center;border-bottom:1px solid #cad5cb}
+.shell .reader .jumpbar a{white-space:nowrap;font-size:14px;padding:8px 10px}
+.shell .reader .block{scroll-margin-top:70px}
+.shell .reader .block:first-child{padding-top:28px}
+.physics,.compareWork{grid-template-columns:1fr}
+.pairGrip .report-figure img{height:105px}
+}
+.shell .reader .jumpbar{grid-area:1/1}
+.reader .textColumn{grid-area:1/2}
+.walk .examples{display:flex;gap:8px;margin:15px 0}
+.walk .examples svg{width:31%;border-radius:12px}
+.shell.resources .block li a{background:transparent;padding:0}
+.shell.resources .block li a:hover{color:#903716}
+.study .setup img{aspect-ratio:4/3}
