@@ -4,13 +4,6 @@ import './demo.css'
 
 const movie=new URL('./assets/full-stack/demo.mp4',import.meta.url).href
 const still=new URL('./assets/full-stack/throw.webp',import.meta.url).href
-const stages=[
- [4,'Scan','The wrist camera sweeps the floor for a selected ArUco ID. The arm stops at three angles to estimate its position.'],
- [16,'Pick up','With the target stored in the robot frame, the arm returns to the pedestal and grips the ball.'],
- [33,'Throw','The arm accelerates through release. Watch the highlighted cup as the ball comes down.'],
- [48,'Move the cups','Changing the cup layout changes the aim. The robot scans again before the next throw.']
-] as const
-
 function TagView(){
  const [id,choose]=useState(7)
  const focus=id===7
@@ -26,32 +19,26 @@ function TagView(){
 }
 
 export function DemoHero({inspect}:{inspect:(h:string)=>void}){
- const [sim,show]=useState(false),[step,select]=useState(0)
+ const [sim,show]=useState(false)
  const video=useRef<HTMLVideoElement>(null)
- function jump(n:number){
-  const el=video.current
-  if(el){el.currentTime=stages[n][0];select(n);void el.play().catch(()=>{})}
- }
  useEffect(()=>{
-  const el=video.current
-  if(!el||sim)return
-  el.currentTime=stages[step][0]
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)void el.play().catch(()=>{})
-  const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)el.pause()})
-  observer.observe(el)
+  const player=video.current
+  if(!player || matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  let resume=true
+  const observer=new IntersectionObserver(([entry])=>{
+   if(entry.isIntersecting && resume) void player.play().catch(()=>{})
+   else if(!entry.isIntersecting){resume=!player.paused || !player.currentTime;player.pause()}
+  })
+  observer.observe(player)
   return ()=>observer.disconnect()
  },[sim])
  return <div className="heroScreen">
  <div className="heroSwitch"><button aria-pressed={!sim} onClick={()=>show(false)}>Real robot</button><button aria-pressed={sim} onClick={()=>show(true)}>Compare throws in 3D</button></div>
- {sim?<Swing inspect={inspect}/>:<div className="demoPair">
-  <video aria-label="Full RoboPong demonstration" controls muted playsInline ref={video} poster={still} src={movie} onTimeUpdate={e=>{
-   const t=e.currentTarget.currentTime
-   select(t<16?0:t<33?1:t<48?2:3)
-  }}/>
-  <div className="shotNotes"><TagView/>
-  <h3>{stages[step][1]}</h3><p>{stages[step][2]}</p>
-  <div className="chapters">{stages.map(([time,label],i)=><button key={label} aria-pressed={step===i} onClick={()=>jump(i)}>{label} · 0:{String(time).padStart(2,'0')}</button>)}</div>
-  </div>
+ {sim?<Swing inspect={inspect}/>:<div className="cupCut">
+  <video aria-label="UR7e throw and synchronized cup detail in slow motion" controls muted loop playsInline ref={video}
+   poster={new URL('./assets/full-stack/cover.webp',import.meta.url).href}
+   src={new URL('./assets/full-stack/hero.mp4',import.meta.url).href}/>
+  <a href="#/results/full-stack">6 throws, 6 cup entries · Watch all six →</a>
  </div>}
  </div>
 }

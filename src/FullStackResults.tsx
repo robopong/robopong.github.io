@@ -1,5 +1,5 @@
 import { ReportFigure } from './ReportMedia'
-import { DemoButton } from './ui'
+import { useRef, useState } from 'react'
 import './FullStackResults.css'
 
 const media = {
@@ -8,38 +8,36 @@ const media = {
   throwing: new URL('./assets/full-stack/throw.webp', import.meta.url).href,
 }
 
-export function FullStackResults() {
-  return <div className="full-stack-results">
-    <p>To evaluate the performance of the integrated system, we conducted physical throwing experiments with cups at different positions within the robot's reachable workspace. We assessed whether target perception, trajectory generation, ball pickup, and throwing could operate together as a complete workflow.</p>
+const chapters = ['Setup', '01 · Bounced out', '04 · Tipped over', '07 · Bounced out', '09 · Stayed in', '12 · Bounced out', '14 · Stayed in']
+const start = (index:number) => index ? 6.6 + (index-1)*4 : 0
 
-    <h3>Experimental demonstration</h3>
-    <p>Each cup was accompanied by an ArUco marker. Once a target was selected, the robot performed the following sequence:</p>
-    <ol>
-      <li>Scan the workspace and estimate the position of the selected marker from multiple viewpoints.</li>
-      <li>Determine a throwing trajectory based on the estimated target position.</li>
-      <li>Retrieve the ball from a predefined pickup location.</li>
-      <li>Execute the throwing trajectory and release the ball towards the target.</li>
-    </ol>
+export function FullStackResults() {
+  const player = useRef<HTMLVideoElement>(null)
+  const [chapter,setChapter] = useState(0)
+  function replay(index:number) {
+    const video = player.current
+    if (!video) return
+    video.currentTime = start(index)
+    void video.play().catch(()=>{})
+  }
+  return <div className="full-stack-results">
+    <h3>Six throws. Six cup entries.</h3>
+    <p>The UR7e located tagged cups with its wrist camera and threw using the RL policy. All six released balls entered a cup (100%). Only two stayed in through the end of the shot (33%). Three bounced out and one spilled when the cup tipped.</p>
+    <div className="cupCut">
+      <video controls playsInline muted ref={player} aria-label="Setup and all six throws with synchronized close-ups"
+        src={new URL('./assets/full-stack/full.mp4',import.meta.url).href}
+        onTimeUpdate={e=>setChapter(Math.max(0,Math.min(6,1+Math.floor((e.currentTarget.currentTime-6.6)/4))))}/>
+      <div className="cupChapters">{chapters.map((label,i)=><button key={label} aria-pressed={chapter===i} onClick={()=>replay(i)}>{label}</button>)}</div>
+    </div>
+    <p>Choose a demo number to replay the release and a close-up from the same footage. Playback slows near the rim. A ball counts as an entry if it goes inside, even briefly.</p>
+    <p>We counted every visible release in the numbered demos. Setup and pickup without a release fall outside that count. The footage doesn’t show the commanded tag ID on every throw, so these six observations measure entry into a cup. They can’t establish how often the robot finds the intended cup across new layouts.</p>
+    <h3>From camera sweep to release</h3>
     <div className="report-figure-grid full-stack-stills">
       <ReportFigure src={media.perception} alt="UR7e scanning its workspace to localize the selected marker" caption="Target perception and positioning."/>
       <ReportFigure src={media.pickup} alt="UR7e holding the orange ping-pong ball in its gripper" caption="Ball pickup and preparation."/>
       <ReportFigure src={media.throwing} alt="Orange ping-pong ball in flight towards the selected cup" caption="Target-directed throw."/>
     </div>
 
-    <p>We tested the integrated system under three configurations:</p>
-    <ul className="full-stack-configurations">
-      <li><strong>Upper range limits:</strong> targets near the maximum achievable throwing distance.</li>
-      <li><strong>Lower range limits:</strong> targets closer to the robot.</li>
-      <li><strong>Varying target configurations:</strong> different cup locations and ArUco marker orientations.</li>
-    </ul>
-
-    <figure className="report-figure full-stack-demo">
-      <DemoButton label="View Full Demo Video"/>
-      <figcaption>Full stack demonstration, from target localization and ball retrieval to throws at varying target positions and marker orientations.</figcaption>
-    </figure>
-
-    <h3>Results and observations</h3>
-    <p>The experiments demonstrated the integration of perception, motion planning, and throwing on the UR7e. Rather than relying on a single predetermined throwing trajectory, the system was able to adapt its throws based on the perceived location of the selected target.</p>
-    <p>The demonstration showed the robot performing the complete workflow across different throwing distances, cup locations, and marker orientations. These results demonstrate the feasibility of combining vision-based target localization with optimized throwing trajectories to achieve target-directed robotic throwing.</p>
+    <video controls playsInline preload="none" style={{width:'100%',maxHeight:'70vh'}} aria-label="Original end-to-end demo" poster={media.throwing} src={new URL('./assets/full-stack/demo.mp4',import.meta.url).href}/>
   </div>
 }

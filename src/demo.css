@@ -37,3 +37,10 @@
  .heroScreen .simScores span b{width:100%}
  .flight .heroSwitch button,.flight .replayChoice button{font-size:13px;padding:7px 10px}
 }
+
+.cupCut{display:grid;justify-items:center;gap:14px;margin:1rem auto;min-width:0}
+.cupCut video{width:min(100%,72vh,800px);aspect-ratio:8/7;border-radius:16px;background:#171e1d}
+.cupCut a{text-align:center;color:#175a49;font-weight:600}
+.cupChapters{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:660px}
+.cupChapters button{border:1px solid #adbfba;border-radius:24px;padding:9px 13px;background:white;color:#173f36;cursor:pointer;font:inherit;font-size:14px}
+.cupChapters button[aria-pressed=true],.cupChapters button:hover{background:#174b40;color:white}

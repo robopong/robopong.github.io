@@ -42,7 +42,7 @@ export function Explorer(){
  <p>The ball’s center needs to pass within {radius} mm of the cup’s center. That’s the green circle. What happens if the camera thinks the cup is a little farther left or right?</p>
  <div className="rates">{[['Corrected board',rate(0,0)],['Random direction',Math.round(chance*100)],['17.6 mm left',rate(0,17.6)],['17.6 mm right',rate(0,-17.6)]].map(([n,r])=><div key={n}><strong>{r}%</strong> {n}</div>)}</div>
  <p><strong>These are estimates of rim clearance.</strong> Our <a href="#/results/perception">58 throwing-region estimates</a> had a median horizontal error of 19.6 mm and a 90th percentile of 22.8 mm. The second scenario averages over all directions at the median magnitude. The last two apply the measured mean sideways magnitude with opposite signs to test cancellation. They are alternatives, never added together.</p>
- <p>A ball can clip the rim or bounce out. We also assume the misses measured at board height carry over to the rim and that camera error is independent. If the two tests share a calibration error, we could count it twice. To measure how often the ball stays in, we need to record every attempt.</p>
+ <p>A ball can clip the rim or bounce out. We also assume the misses measured at board height carry over to the rim and that camera error is independent. If the two tests share a calibration error, we could count it twice. In the <a href="#/results/full-stack">six filmed throws</a>, two balls stayed in through the cut.</p>
  </div>
 }
 
@@ -56,6 +56,6 @@ export function RelatedWork(){
  <p><a href="https://darko-project.eu/wp-content/uploads/deliverables/Darko_D4_6_Robot_control_for_dynamic_throwing_of_objects.pdf#page=10">DARKO, D4.6, Table 4</a> compared two acceleration strategies through release, with five or six trials per object and strategy. The tennis ball, distances, gripper and scoring setup differ from ours. These measurements give scale, not a head-to-head ranking.</p>
  <h3>What counts as a hit?</h3>
  <p><a href="https://arxiv.org/pdf/1903.11239#page=8">TossingBot, p. 8</a> learned a release correction to sort objects into 12 bins. It achieved 84.7% throwing accuracy on familiar objects and 82.3% on unfamiliar ones. A correct bin tells us where an object ended up, but not its distance from the centre.</p>
- <p>For RoboPong, 31 of 32 RL 90 impacts fell within 25 mm after adjustment, compared with 14 of 32 before it. This is a distance threshold on a board. Cup retention requires a separate experiment.</p>
+ <p>For RoboPong, 31 of 32 RL 90 impacts fell within 25 mm after adjustment, compared with 14 of 32 before it. This is a distance threshold on a board. We measured cup retention separately.</p>
  </>
 }
