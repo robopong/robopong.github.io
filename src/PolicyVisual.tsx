@@ -1,3 +1,4 @@
+import {ArmReplay} from './ArmReplay'
 import {useState} from 'react'
 import data from './comparison.json'
 import './policy.css'
@@ -10,7 +11,8 @@ const targets=data.map(({target:[x,y,z]})=>[x,y,z].map(n=>n.toFixed(2)).join(' /
 const steps=80
 
 export function PolicyVisual({results=false}){
- const [mode,setMode]=useState(results?4:0)
+ const [three,show]=useState(results)
+ const [mode,setMode]=useState(0)
  const [joint,setJoint]=useState(1)
  const [index,pick]=useState(0)
  const [step,seek]=useState(steps)
@@ -33,12 +35,14 @@ export function PolicyVisual({results=false}){
  const values=runs.map((r,i)=>landing?r.miss[2].toFixed(2)+' mm':angles?fmt(curves[i][step][1])+'°':fmt(curves[i][step][0])+' / '+fmt(curves[i][step][1])+' m')
  return <div className="policyViz">
   <h3>How does residual learning change the throw?</h3>
-  <div className="pvButtons">{modes.map((m,i)=><button key={m} aria-pressed={mode===i} onClick={()=>setMode(i)}>{m}</button>)}</div>
+  {results&&<div className="pvButtons pvView">{['3D','2D'].map((name,i)=><button key={name} aria-pressed={three===(i===0)} onClick={()=>show(i===0)}>{name}</button>)}<small>MuJoCo · 0.90 m forward · 0.05 m high</small></div>}
+  {three?<ArmReplay/>:<>
+  <div className="pvButtons">{(results?modes.slice(0,4):modes).map((m,i)=><button key={m} aria-pressed={mode===i} onClick={()=>setMode(i)}>{m}</button>)}</div>
   <div className="pvTools">
    {angles&&<div className="pvButtons">{joints.map((j,i)=><button key={j} aria-pressed={joint===i} onClick={()=>setJoint(i)}>{j}</button>)}</div>}
-   <label>Target · x / y / z above floor (m)
+   {!results&&<label>Target · x / y / z above floor (m)
     <select value={index} onChange={e=>pick(+e.target.value)}>{targets.map((v,i)=><option value={i} key={v}>{v}</option>)}</select>
-   </label>
+   </label>}
   </div>
   {landing?<svg viewBox="0 0 700 390" role="group" aria-label="Seven simulated target crossings">
    <text x="16" y="19">MuJoCo · radial error (mm)</text>
@@ -66,5 +70,6 @@ export function PolicyVisual({results=false}){
    <input type="range" min="0" max={steps} value={step} aria-label="Motion phase" onChange={e=>seek(+e.target.value)}/>
   </>}
   <div className="pvKeys">{labels.map((name,i)=><button key={name} style={{color:colors[i]}} aria-pressed={visible[i]} onClick={()=>toggle(visible.map((v,j)=>j===i?!v:v))}>{name}<strong>{values[i]}</strong></button>)}</div>
+ </>}
  </div>
 }

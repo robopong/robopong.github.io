@@ -13,3 +13,11 @@
 .pvKeys button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
 .pvKeys strong{display:block;font-size:clamp(12px,1.5vw,19px);font-variant-numeric:tabular-nums}
 @media(max-width:600px){.policyViz button{font-size:12px;padding:6px}.policyViz svg{font-size:18px}.pvKeys button{padding:6px 1px}}
+.pvView small{margin-left:auto}
+.pvArm{height:clamp(315px,46vh,540px);overflow:hidden;cursor:grab}
+.pvArm:active{cursor:grabbing}
+.pvPlayback{margin:8px 0;font-variant-numeric:tabular-nums}
+.pvPlayback input{flex:1;min-width:54px;width:auto}
+.pvPlayback button:first-child{background:#183934;color:white;min-width:66px}
+.policyViz .pvKeys button[aria-pressed=false]{opacity:.72;text-decoration:none}
+.policyViz .pvKeys button[aria-pressed=true]{background:#ecf1ea}

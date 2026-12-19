@@ -1,3 +1,4 @@
+import {PolicyVisual} from "./PolicyVisual"
 import {ThrowLab,Method} from './ThrowLab'
 import {SystemFlow,MotionHistory,Controller} from './Motion'
 import { useEffect, useState } from 'react'
@@ -63,6 +64,7 @@ function TabbedContent({ page, subtab }: PageProps) {
       : <section key={active.name}><h2>{page === "Results" && active.name === "Trajectory Planning" ? "Where did the ball land?" : active.name}</h2>{page === 'Implementation' && active.name === 'System Overview' ? <SystemFlow/>
         : page === 'Implementation' && active.name === 'Trajectory Planning'
           ? <><MotionHistory/><Controller/><details className="motion"><summary>Watch the throw videos and see how we adjusted for target height</summary>{active.content}</details></>
+          : page === 'Results' && active.name === 'Reinforcement Learning' ? <PolicyVisual results/>
           : page === 'Results' && active.name === 'Trajectory Planning' ? <><ThrowLab/><Method/><details><summary>Inspect error distributions and download the data</summary>{active.content}</details></> : active.content}</section>}
   </>
 }
