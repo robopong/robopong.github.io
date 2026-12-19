@@ -161,7 +161,7 @@ function LearningResults() {
   const points = validationHits.map((hits, i) =>
     [44 + 496 * i / (validationHits.length - 1), 148 - hits].join(',')
   ).join(' ')
-  return <>
+  return <div className="learning-results">
     <h3>Residual RL · 59% lower median error</h3>
     <p>Both controllers hit all 16 simulated targets within the 5 cm scoring radius. Learning brought the ball closer to the center.</p>
     <figure style={{ margin: '0 0 1em' }}>
@@ -202,7 +202,7 @@ function LearningResults() {
     <p>Select a target or individual impact to inspect the original high-speed footage and fitted first contact. The matched subset compares the same eight targets across three policies.</p>
     <ThrowLab matchedOnly/>
     <small>Simulation logs · <a href="https://github.com/abath104/106a-labs/blob/multiview-estimation/lab20/src/ur7e_sim/outputs/rl/report_45min.json">First policy</a> · <a href="https://github.com/abath104/106a-labs/blob/multiview-estimation/lab20/src/ur7e_sim/outputs/rl/report.json">Refined policy</a> · <a href="https://github.com/abath104/106a-labs/blob/multiview-estimation/lab20/src/ur7e_sim/outputs/rl_trajectory_gpu256_20261128_005956/metrics.csv">3D training</a></small>
-  </>
+  </div>
 }
 
 const subsystems = ['Perception', 'Trajectory Planning', 'Reinforcement Learning', 'Hardware']

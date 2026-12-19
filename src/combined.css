@@ -169,3 +169,19 @@
   .intro-stat-grid{grid-template-columns:1fr}.intro-story .findGrid{grid-template-columns:1fr}
   .gripper-parts-list div,.shell.results .report .post-demo-links a{grid-template-columns:1fr;gap:4px}
 }
+
+/* RL results: keep broad surfaces buttery yellow, with soft pink controls. */
+.shell.results .report .learning-results {
+  --widget-bg:#fff4bc;
+  --widget-ink:#402b30;
+  --widget-border:#c8aa83;
+  --widget-button:#f8d8e4;
+  --widget-button-ink:#402b30;
+  --widget-active:#773b55;
+  --widget-active-ink:#fff7d3;
+  --widget-soft:#ffe8b5;
+  --widget-accent:#773b55;
+}
+.shell.results .report .learning-results .ruler .scale {
+  background:#e8da97;
+}
