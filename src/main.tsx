@@ -29,7 +29,7 @@ function SubNavigation({ tabs, path, selected }: { tabs: readonly Tab[]; path: s
 
 function Introduction() {
   return <section className="continuous">
-    <p>We developed RoboPong in simulation and transferred the throwing motion to a UR7e robot arm. A wrist-mounted depth camera locates the cup, and the arm turns toward it. The planner interpolates between calibrated swings for floor targets 0.80–1.70 m away at horizontal angles from −8° to +12°. The gripper holds the ball in a repeatable position and releases it during the swing. To reduce landing error, we also trained a reinforcement learning policy to predict small corrections (residuals) to the planned joint trajectories. We also explored 3D throws in simulation by varying the target height as well as its horizontal position.</p>
+    <Finding/><p>We developed RoboPong in simulation and transferred the throwing motion to a UR7e robot arm. A wrist-mounted depth camera locates the cup, and the arm turns toward it. The planner interpolates between calibrated swings for floor targets 0.80–1.70 m away at horizontal angles from −8° to +12°. The gripper holds the ball in a repeatable position and releases it during the swing. To reduce landing error, we also trained a reinforcement learning policy to predict small corrections (residuals) to the planned joint trajectories. We also explored 3D throws in simulation by varying the target height as well as its horizontal position.</p>
     <h3>Two gripper designs</h3>
     <p>We threw ping-pong balls with both a Robotiq Hand-E parallel-jaw gripper and a <a href="#/results/initial-custom-gripper-tests">custom three-finger gripper</a> our team designed and built. Testing both on the same UR7e let us compare how each design affected the ball’s release and range.</p>
     <h3>Why accurate throwing matters</h3>
@@ -63,22 +63,16 @@ function TabbedContent({ page, subtab }: PageProps) {
     {'bio' in active ? <TeamProfile key={active.name} member={active}/>
       : <section key={active.name}><h2>{page === "Results" && active.name === "Trajectory Planning" ? "Where did the ball land?" : active.name}</h2>{page === 'Implementation' && active.name === 'System Overview' ? <SystemFlow/>
         : page === 'Implementation' && active.name === 'Trajectory Planning'
-          ? <><MotionHistory/><Controller/><details className="motion"><summary>Watch the throw videos and see how we adjusted for target height</summary>{active.content}</details></>
-          : page === 'Results' && active.name === 'Reinforcement Learning' ? <PolicyVisual results/>
-          : page === 'Results' && active.name === 'Trajectory Planning' ? <><ThrowLab/><Method/><details><summary>Inspect error distributions and download the data</summary>{active.content}</details></> : active.content}</section>}
+          ? <><p>The base planner averaged 19.5 mm of corrected error. Learning reduced that to 13.5 mm by reshaping the swing. <a href="#/results/trajectory-planning">Compare the throws →</a></p><MotionHistory/><Controller/><details className="motion"><summary>Watch the throw videos and see how we adjusted for target height</summary>{active.content}</details></>
+          : page === 'Results' && active.name === 'Reinforcement Learning' ? <ReviewedResults/>
+          : page === 'Conclusion' && active.name === 'Discussion' ? <><Finding/><p>RL 90 came closest at seven of eight targets, with H47 effectively tied. In the raw data the advantage is only 1.0 mm. A level measurement and interleaved trials would help separate robot alignment from policy effects. We have yet to measure cup retention over a complete series.</p><a href="#/results/trajectory-planning">Review the measurements →</a></>
+          : page === 'Design' && active.name === 'Evaluating Design Choices' ? <><Finding/><Method/></>
+          : page === 'Results' && active.name === 'Trajectory Planning' ? <><Finding/><Hardware/><ThrowLab/><Method/><details><summary>Explore the corrected errors and cup clearance</summary><Explorer/></details><RelatedWork/></> : active.content}</section>}
   </>
 }
 
 function PageTemplate({ page, subtab }: PageProps) {
-  const index = pages.indexOf(page)
-  const previous = pages[(index + pages.length - 1) % pages.length]
-  const next = pages[(index + 1) % pages.length]
   return <main className="report">
-    <header className="chapter">
-      <Wordmark/>
-      <div><a href={'#/'+previous.toLowerCase()}>← {previous}</a>
-      <a href={'#/'+next.toLowerCase()}>{next} →</a></div>
-    </header>
     <h1>{page}</h1>
     {page === 'Introduction' ? <Introduction/>
       : page === 'Resources' ? <Resources/>
@@ -87,14 +81,28 @@ function PageTemplate({ page, subtab }: PageProps) {
 }
 
 import {Home} from './Home'
-import {RelatedWork} from './Flight'
+import {RelatedWork, Explorer} from './Benchmarks'
+import {Finding,Hardware} from './Accuracy'
+import {Swing} from './Swing'
+import './reading.css'
+
+function ReviewedResults(){
+ const [hardware,setHardware]=useState(true)
+ return <>
+ <div className="studyTabs">{['Corrected 3D throws','MuJoCo · 3D / 2D'].map((label,i)=><button key={label} aria-pressed={hardware===(i===0)} onClick={()=>setHardware(i===0)}>{label}</button>)}</div>
+ {hardware?<><div className="opening replay"><Swing/></div><p>In corrected replay, each flight ends at a corrected board impact. MuJoCo uses the original simulated motion and crossing. <a href="#/results/trajectory-planning">Inspect the original frames and error model →</a></p></>:<PolicyVisual results/>}
+ </>
+}
 
 function PageShell() {
   const [hash, setHash] = useState(location.hash)
   const [, slug, subtab] = hash.split('/')
   const page = pages.find(name => name.toLowerCase() === slug) ?? ''
   useEffect(() => {
-    const navigate = () => {window.scrollTo(0,0); setHash(location.hash)}
+    const navigate = () => {
+      setHash(location.hash)
+      window.scrollTo({top:0,behavior:'instant'})
+    }
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
@@ -110,7 +118,16 @@ function PageShell() {
     <MainNavigation current="Design"/>
   </Showcase>
   return <div className={`shell ${page.toLowerCase()}`}>
-    {page ? <PageTemplate key={page} page={page} subtab={subtab}/> : <Home/>}
+    <header className="mast">
+      <Wordmark/>
+      <nav aria-label="Breadcrumb">
+       {page&&<><a href="#/">Home</a><span>/</span><a href={'#/'+slug}>{page}</a></>}
+       {page&&subtab&&<><span>/</span><b>{subtab.replaceAll('-',' ')}</b></>}
+      </nav>
+      <a href={page==='Results'?'#/implementation/trajectory-planning':'#/results/trajectory-planning'}>{page==='Results'?'Planning':'Results'} →</a>
+    </header>
+    <div key={hash} className="chapterBody">
+    {page ? <PageTemplate key={page} page={page} subtab={subtab}/> : <Home/>}</div>
     <MainNavigation current={page}/>
   </div>
 }

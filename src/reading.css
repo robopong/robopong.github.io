@@ -1,0 +1,35 @@
+html,body,#root,.shell,.shell>.navigation{background:#f6f6f0;color:#152322}
+html{scrollbar-gutter:stable}
+.shell{transition:none;--ball:#c43a0a}
+.mast{display:flex;align-items:center;gap:2vw;margin:0 6vw;border-bottom:1px solid #cdd3cb;min-height:72px;font-size:15px;color:#152322}
+.mast .logo{position:static;font-size:26px;flex-shrink:0}
+.mast .logo .smiley,.mast a:hover{color:#b6360b}
+.mast nav{display:flex;align-items:center;gap:10px;min-width:0;color:#456059}
+.mast nav b{font-weight:500;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mast nav span{opacity:.5}
+.mast>a:last-child{margin-left:auto;white-space:nowrap}
+.shell .report{max-width:none}
+.shell .report h1{font-size:clamp(36px,5.4vw,78px);margin:.45em 0}
+.shell .report nav[aria-label=Subtabs]{margin-bottom:22px}
+.shell .report section{animation:none}
+.measure{font-size:14px;color:#285b50;font-weight:600}
+.studyTabs{display:flex;gap:8px;margin-bottom:1em}
+.studyTabs button,.report .replay button:not(.cue){border-radius:24px;padding:8px 14px;background:#ebeee7;color:#183934;font:500 14px 'Space Grotesk Variable',sans-serif}
+.studyTabs button[aria-pressed=true],.report .replay button[aria-pressed=true]{color:white;background:#183934}
+.opening.replay{display:block;min-height:0;padding:0}
+.replay .canvas{height:42vh}
+.ruler{margin:2em 0;max-width:790px}
+.ruler div{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:clamp(14px,1.25vw,18px);margin-bottom:16px}
+.ruler i{display:block;grid-column:1/-1;border-radius:6px;height:9px;background:#94aaa1}
+.ruler div:first-child i{background:#b94318}
+.ruler div:nth-child(2) i{background:#205549}
+.finding{margin:1.6em 0}
+.study details{margin:1em 0}
+.study summary{cursor:pointer;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.chapterBody{animation:arrive .2s ease-out}@keyframes arrive{from{opacity:.74;transform:translateY(3px)}}}
+@media(max-width:760px){
+.mast{font-size:13px;min-height:60px;gap:10px}.mast .logo{font-size:20px}.mast nav{gap:5px}.mast nav a:first-child,.mast nav span:first-of-type,.mast nav b,.mast nav span:last-of-type{display:none}
+.shell .report .policies,.flight .policies{grid-template-columns:1fr}
+.policies>div{border-bottom:1px solid #cdd3cb;padding-bottom:12px}
+.shell .report nav[aria-label=Subtabs]{font-size:14px}
+}

@@ -157,11 +157,11 @@ export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
  if(fail)return <img src={new URL('./lab.webp',import.meta.url).href} alt="UR7e and the hexagonal target board"/>
  return <div className="viewer">
   <div className="cupRow">{cups.map((c,i)=><button key={i} aria-pressed={which===i} onClick={()=>place(i)}>{c[2]}</button>)}<button onClick={()=>place((which+1+Math.floor(Math.random()*3))%4)}>Random cup</button></div>
-  <div className="replayChoice">{['Board replay','MuJoCo'].map((name,i)=><button key={name} aria-pressed={board===(i===0)} onClick={()=>{compare(i===0);cycle(0);startRun()}}>{name}</button>)}
+  <div className="replayChoice">{['Corrected replay','MuJoCo'].map((name,i)=><button key={name} aria-pressed={board===(i===0)} onClick={()=>{compare(i===0);cycle(0);startRun()}}>{name}</button>)}
   {board&&<button onClick={()=>{cycle(attempt+1);startRun()}}>Next trials →</button>}</div>
   <div className="simTabs">{[...labels,'Overlay'].map((n,i)=><button key={n} aria-pressed={mode===i} onClick={()=>{select(i);startRun()}}>{n}</button>)}</div>
-  <div className="canvas" ref={mount} aria-label={(board?"Board replay at ":"MuJoCo replay at ")+trial[2]+". Drag to rotate."}/>
-  <div className="cupData">{trial[2]} · {board?'Recorded endpoints · illustrative flight':'Simulated crossings'} · 26 mm allowance</div>
+  <div className="canvas" ref={mount} aria-label={(board?"Corrected replay at ":"MuJoCo replay at ")+trial[2]+". Drag to rotate."}/>
+  <div className="cupData">{trial[2]} · {board?'Corrected endpoints · illustrative flight':'Simulated crossings'} · 26 mm allowance</div>
   <div className="simScores" aria-live="polite">{labels.map((n,i)=><span key={n}>{n}{board?' #'+selected[i][0]:''} <b>{Math.abs(26-miss[i]).toFixed(1)} mm {miss[i]<=26?'inside':'outside'}</b></span>)}</div>
   <div className="controls"><button onClick={()=>{if(zoom)focus(false);if(playing)return pause();if(clock.current>=lastTime)return startRun();play.current=true;toggle(true)}}>{playing?'Pause':time>=lastTime?'Replay':'Play'}</button>
   <input type="range" min={first} max={lastTime} aria-label="Milliseconds relative to simulated separation" value={time} onChange={e=>{focus(false);seek(+e.target.value)}}/>
