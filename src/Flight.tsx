@@ -1,3 +1,4 @@
+import {Swing} from './Swing'
 import {useState} from 'react'
 import {DemoButton,Wordmark} from './ui'
 import table from './throws.csv?raw'
@@ -34,24 +35,24 @@ export function Explorer(){
  {rows.map((p,i)=><circle key={i} cx={-p.y} cy={-p.x} r="1.65" fill="#ffac52" opacity=".85"><title>{p.h} · {p.x} mm downrange, {p.y} mm left</title></circle>)}
  <path transform={'translate('+ -avg(p=>p.y)+' '+ -avg(p=>p.x)+')'} d="M-3 -3L3 3M-3 3L3 -3" stroke="white" strokeWidth="1.2"/>
  <g fill="white" fontSize="4.5" textAnchor="middle"><text y="-64">LONG</text><text y="68">SHORT</text><text x="64" y="-3">R</text><text x="-64" y="-3">L</text></g></svg>
- <div aria-live="polite"><small>{rows.length} FITTED IMPACTS</small><b>{avg(p=>Math.hypot(p.x,p.y)).toFixed(1)} mm</b>mean miss
+ <div aria-live="polite"><small>{rows.length} throws</small><b>{avg(p=>Math.hypot(p.x,p.y)).toFixed(1)} mm</b>mean miss
  <b>{avg(p=>p.x).toFixed(1)} mm</b>downrange
  <b>{(-avg(p=>p.y)).toFixed(1)} mm</b>rightward</div></div>
- <p>Orange dots show individual throws. The white cross marks the mean. Rings are 20 mm apart. Each target has equal weight. Switch policies at H23, then H113, to see the advantage change hands.</p>
+ <p>Each dot is a throw. The white cross is the average, with each target counted equally. The rings are 20 mm apart. Try H23 and then H113. Which swing would you choose for each?</p>
  <h3>Would the ball clear the rim?</h3>
  <label>Inner diameter · {diam} mm<input aria-label="Cup inner diameter in millimetres" type="range" min="60" max="150" step="2" value={diam} onChange={v=>size(+v.target.value)}/></label>
- <p>The green circle shows the {radius} mm available to the centre of a 40 mm ball. Add a localization error vector to each throw and count centres inside this circle.</p>
+ <p>The ball’s center needs to pass within {radius} mm of the cup’s center. That’s the green circle. What happens if the camera thinks the cup is a little farther left or right?</p>
  <div className="rates">{[['Board only',rate(0,0)],['Random direction',Math.round(chance*100)],['17.6 mm left',rate(0,17.6)],['17.6 mm right',rate(0,-17.6)]].map(([n,r])=><div key={n}><strong>{r}%</strong> {n}</div>)}</div>
- <p><strong>Geometric scenarios only.</strong> Our <a href="#/results/perception">58 throwing-region estimates</a> had a median horizontal error of 19.6 mm and a 90th percentile of 22.8 mm. The second scenario averages over all directions at the median magnitude. The last two apply the measured mean sideways magnitude with opposite signs to test cancellation. They are alternatives, never added together.</p>
- <p>Real cup entry also depends on approach angle, rim contact and rebound. We assume board-plane errors transfer to rim height and that localization adds independently. Shared calibration bias could be counted twice. A continuous trial log with misses is needed to measure capture probability.</p>
+ <p><strong>These are estimates of rim clearance.</strong> Our <a href="#/results/perception">58 throwing-region estimates</a> had a median horizontal error of 19.6 mm and a 90th percentile of 22.8 mm. The second scenario averages over all directions at the median magnitude. The last two apply the measured mean sideways magnitude with opposite signs to test cancellation. They are alternatives, never added together.</p>
+ <p>A ball can clip the rim or bounce out. We also assume the misses measured at board height carry over to the rim and that camera error is independent. If the two tests share a calibration error, we could count it twice. To measure how often the ball stays in, we need to record every attempt.</p>
  </div>
 }
 export function Plan(){
- return <><h3>Ten swings, one continuous range</h3><p>A cup gives us three coordinates. The controller needs six joint positions over time and an instant to open the jaws. Our first overhand attempt showed how far apart those two descriptions can be.</p>
+ return <><h3>How we planned a throw</h3><p>We knew where the cup was. We still had to decide how fast to swing each joint and when to open the gripper. Here’s how our first overhand throw went.</p>
  <div className="reels">{[['Early miss','1qFyrnfKoQqiGCAtMmCAMvH2KjvqQLdXA'],['First success','1EWPA5MtDqmWQxT248JpBjT8YBpxW74YL'],['Range planner','1Wu7v2ESb8aPKY7ASHxvaMawyrnR2PMWK'],['RL throw','1koK7yZcvDqYqESKTYJM8KwRHpmlbytJn']].map(([n,id])=><DemoButton key={id} label={n} title={n} videoUrl={'https://drive.google.com/file/d/'+id}/>)}</div>
- <h3>01 / Recover the motion</h3><p>We tracked the arm in a TossingBot clip and fitted 24 poses from a single view. Quintic segments joined the poses with continuous position, velocity and acceleration. The fit gave us a starting rhythm. A single camera cannot uniquely recover the original joint motion.</p>
- <h3>02 / Make distance a parameter</h3><p>We calibrated ten swings from 0.80 to 1.70 m, spaced 10 cm apart. For a target at 1.24 m we interpolate 40% of the way from the 1.20 m row to the 1.30 m row in reach and speed, then solve the swing. The base turns the plane of the throw toward the target. The planner checks motion limits before execution.</p>
- <h3>03 / Account for the flight</h3><p>For a floor-trained policy we predict where the descending ball crosses the requested height and the simulation floor. Their difference shifts the virtual target. We iterate the aim, then execute the planned motion. Once the fingers open, the arm has no further control.</p>
+ <h3>Learning from video</h3><p>We tracked the arm in a TossingBot clip and fitted 24 poses from a single view. Quintic segments joined the poses with continuous position, velocity and acceleration. The fit gave us a starting rhythm. A single camera cannot uniquely recover the original joint motion.</p>
+ <h3>A swing for the distances in between</h3><p>We calibrated ten swings from 0.80 to 1.70 m, spaced 10 cm apart. For a target at 1.24 m we interpolate 40% of the way from the 1.20 m row to the 1.30 m row in reach and speed, then solve the swing. The base turns the plane of the throw toward the target. The planner checks motion limits before execution.</p>
+ <h3>What if the cup sits higher?</h3><p>For a floor-trained policy we predict where the descending ball crosses the requested height and the simulation floor. Their difference shifts the virtual target. We iterate the aim, then execute the planned motion. Once the fingers open, the arm has no further control.</p>
  <p><a href={code+'aim_target.py'}>Height solver ↗</a> · <a href={code+'mdp.py'}>Swing model ↗</a> · <a href="#/implementation/reinforcement-learning">Train the residual →</a></p></>
 }
 export function Evidence(){
@@ -61,20 +62,22 @@ export function Evidence(){
  <p><a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(table)} download="throws.csv">Download all 145 throws ↓</a> · Positive downrange is long, positive lateral is left. Experiments 1–4 correspond to early grip, RL 45, RL 90 and base. Group by target, average each Euclidean miss, then average those target means.</p></>
 }
 export function Flight(){
- return <main className="flight"><header><Wordmark/><span>UC BERKELEY &nbsp; / &nbsp; EECS 106A + 206A</span></header>
- <div className="opening"><div><small>01 &nbsp; / &nbsp; ROBOTIC THROWING</small>
- <h1>One swing.<br/><em>26 mm</em> to spare.</h1>
- <p>A UR7e has to let go before a 2.7 g ball reaches its cup. We measured where it landed, then asked which part of the miss a robot can learn to correct.</p>
- <DemoButton label="Watch the demo"/> <a className="jump" href="#/results/trajectory-planning">Explore the throws ↗</a></div>
- <figure><img src={new URL('./lab.webp',import.meta.url).href} alt="UR7e holding an orange ball above our taped hexagonal test board"/><figcaption>UR7e &nbsp; / &nbsp; 121-hole calibration board</figcaption></figure></div>
- <article><small>02 &nbsp; / &nbsp; THE CHALLENGE</small><h2>One degree can cost a cup.</h2>
- <p>At 1.5 m, a one-degree aiming error moves the ball sideways by 26 mm. That consumes the entire clearance between a centred 40 mm ball and a 92 mm opening. Drag slows the ball. Grip changes when it leaves. Camera bias moves the target before the arm even starts.</p>
- <p><a href="https://chad-bot.github.io/Beer-Pong/">CHAD</a> pursued a vision-guided cup shot with Baxter. <a href="https://tossingbot.cs.princeton.edu/">TossingBot</a> learned to throw varied objects into bins. We ask a narrower question. When grip and targets are held consistent, does residual learning improve range, direction, or both?</p>
- <div className="strip">{['perception','pickup','throw'].map((k,i)=><figure key={k}><img loading="lazy" src={new URL('./assets/full-stack/'+k+'.webp',import.meta.url).href} alt={['Camera locating the tag','Arm retrieving a ball','Ball in flight'][i]}/><figcaption>0{i+1} / {k}</figcaption></figure>)}</div>
- <div className="links"><a href="#/implementation/perception">Localize the cup →</a><a href="#/implementation/hardware">Build the gripper →</a><a href="#/implementation/trajectory-planning">Plan the swing →</a></div></article>
- <article><small>03 &nbsp; / &nbsp; ON HARDWARE</small><h2>Learning shortened the throw.</h2>
- <p>Mean overshoot fell from 20.1 mm after 45 minutes of training to 2.0 mm after 90. The ball still landed 20.1 mm right on average. The policy can adjust three joints during a swing, while the base holds its planned angle.</p>
- <Explorer/><p><a href="#/results/trajectory-planning">Methods and data ↓</a> · <a href="#/results/full-stack">Full system ↗</a></p></article>
- <article><small>04 &nbsp; / &nbsp; WHAT HELD UP</small><h2>A millimetre apart.</h2><p>The learned swing averaged 22.6 mm of error against 23.6 mm for the deterministic base. The difference changes sign when we remove one edge target, H23. For the next experiment we would alternate controllers at every cup and record every attempt.</p>
- <div className="links"><a href="#/implementation/reinforcement-learning">Training →</a><a href="#/resources">Code and CAD →</a><a href="#/team">Meet the team →</a></div></article></main>
+ return <main className="flight"><header><Wordmark/><a href="#/team">Meet the Berkeley team</a></header>
+ <div className="opening"><div><h1>Can a robot<br/>learn to play<br/><em>beer pong?</em></h1>
+ <p>We taught a robot arm to spot a cup, pick up a ping-pong ball and take a shot. Then we took the cup away to see where the ball actually landed.</p>
+ <DemoButton label="Watch the demo"/> <a className="jump" href="#/results/trajectory-planning">See the results</a></div>
+ <Swing/></div>
+ <article><h2>When should the fingers open?</h2>
+ <p>Scrub through the swing above. The orange dot marks where the gripper was when the controller told it to open. The ball can stay between the fingers a little longer. In that time the arm keeps turning, changing both the speed and the direction of the shot.</p>
+ <details><summary>How we made the replay</summary><p>We replay six measured joint angles from an <a href="https://github.com/abath104/106a-labs/blob/1e85d3952bf6e8a1985b3e4850314b778df6ab53/lab20/src/ur7e_throw/data/run1.csv">early hardware run</a> at one-third speed. We built a simplified arm from the <a href="https://github.com/UniversalRobots/Universal_Robots_ROS2_Description/blob/rolling/config/ur7e/default_kinematics.yaml">UR7e link dimensions</a>. Dots trace a point 160 mm beyond the flange every 40 ms. Finger movement is illustrative. The log gives us the command time but cannot tell us exactly when the ball left the jaws.</p></details>
+ <p>At 1.5 metres, a one-degree aiming error sends the ball 26 mm sideways. That’s all the room a 40 mm ball has on either side in a 92 mm cup.</p>
+ <div className="strip">{['perception','pickup','throw'].map((k,i)=><figure key={k}><img loading="lazy" src={new URL('./assets/full-stack/'+k+'.webp',import.meta.url).href} alt={['Camera locating the tag','Arm retrieving a ball','Ball in flight'][i]}/></figure>)}</div>
+ <div className="links"><a href="#/implementation/perception">Finding the cup</a><a href="#/implementation/hardware">Building the gripper</a><a href="#/implementation/trajectory-planning">Planning the swing</a></div></article>
+ <article><h2>Where did the misses go?</h2>
+ <p>We borrowed an idea from <a href="https://tossingbot.cs.princeton.edu/">TossingBot</a>. Start with a throw that already works and let the robot learn small corrections. We trained for 45 minutes in simulation, saved the policy, then gave it another 45 minutes.</p>
+ <p>On the real arm, the first policy threw about 20 mm too far. The second overshot by just 2 mm on average. But it still missed to the right by 20 mm. Look at the cluster of orange dots as you switch between the two.</p>
+ <Explorer/><p><a href="#/results/trajectory-planning">How we measured 145 throws</a> · <a href="#/results/full-stack">Watch the cup trials</a></p></article>
+ <article><h2>Would we keep the learned swing?</h2><p>It depends on the shot. Our original swing was closer on five of eight targets. Learning helped enough on two difficult shots to pull the overall average ahead by just a millimetre. We’d want more trials before calling that a win.</p>
+ <p>Our next experiment would let the robot adjust its aim. Today it can change the swing at the shoulder, elbow and wrist, but the base holds the angle we give it.</p>
+ <div className="links"><a href="#/implementation/reinforcement-learning">Training details</a><a href="#/resources">Code and CAD</a><a href="#/introduction">Earlier work</a></div></article></main>
 }

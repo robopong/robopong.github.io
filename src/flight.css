@@ -57,3 +57,28 @@
  .flight .experiment p{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.navigation .ball{display:none}.shell .report,.shell section{animation:none}}
+.flight{background:#f6f6f0;color:#152322;padding-inline:6vw}
+.flight header{height:9vh;border-color:#dadcd5}
+.flight header .smiley,.flight em,.flight a:hover{color:#c43a0a}
+.flight header a:not(.logo){font-size:15px;text-decoration:none}
+.flight .opening{grid-template-columns:43% 57%;gap:0;min-height:79vh;padding:2vh 0 4vh}
+.flight h1{font-size:min(6.3vw,11vh);letter-spacing:-.071em;line-height:.98}
+.flight p{color:#404947}
+.opening p{max-width:37ch;font-size:clamp(17px,1.38vw,23px)}
+.opening button:not(.cue){border-radius:99px;color:white;background:#163e35;font-size:17px;letter-spacing:0;padding:14px 20px}
+.opening button:not(.cue):hover{background:#a93810}
+.viewer{width:100%;text-align:center;color:#53625e;font-size:14px}
+.canvas{height:clamp(340px,57vh,740px);cursor:grab;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 6%,#000 89%,transparent)}
+.canvas:active{cursor:grabbing}
+.controls{display:flex;align-items:center;gap:14px;margin:0 auto 7px;width:90%}
+.controls output{font:14px monospace;min-width:7ch}
+.controls input{min-width:0;flex:1;accent-color:#ce480e;cursor:ew-resize}
+.opening .controls button:not(.cue){font-size:14px;padding:10px 14px;width:108px}
+.cue{background:transparent;color:inherit;text-decoration:underline;font-size:14px;letter-spacing:0;padding:5px}
+.flight .experiment p{color:#e3eae8}
+.flight .experiment a:hover{color:#00e58e}
+.flight article{border-color:#cad0ca}
+.flight article summary{cursor:pointer;text-decoration:underline}
+.shell:has(.flight)>.navigation{background:#f6f6f0;color:#152322;border-color:#d7dcd7;--ball:#c43a0a}
+@media(max-width:800px){.flight .opening{display:flex;gap:10px;align-items:stretch}.flight h1{font-size:clamp(45px,10.5vw,75px)}.canvas{height:330px}.controls{width:100%}.flight header a:not(.logo){font-size:12px}.opening p{margin:14px 0}.opening button:not(.cue),.jump{font-size:15px}.jump{margin-left:8px}}
+@media(max-width:800px){.canvas{height:clamp(240px,30vh,330px)}.flight .opening{padding-top:0}.flight h1{margin:.15em 0}.flight header{height:8vh}.opening p{line-height:1.34}}
