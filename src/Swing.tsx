@@ -1,16 +1,27 @@
 import {useEffect,useRef,useState} from 'react'
-import runs from './rollouts.json'
-const labels=['Base','RL 45','RL 90']
-const ends=runs.map(f=>f[f.length-1])
-const miss=ends.map(f=>(1000*Math.hypot(f[7]-1.45,f[8])).toFixed(1))
+import bank from './cups.json'
+import {trials} from './ThrowLab'
+const cups=['H61','H47','H113','H31'].map(h=>trials.find(t=>t[1]===2&&t[2]===h)!)
 
-export function Swing(){
+const labels=['Base','RL 45','RL 90']
+
+export function Swing({inspect}:{inspect?:(h:string)=>void}={}){
+ const [which,pick]=useState(0)
+ const [mode,select]=useState(3), [zoom,focus]=useState(false)
+ const trial=cups[which]
+ const runs=[bank[which],bank[which+4],bank[which+8]]
+ const ends=runs.map(f=>f[f.length-1])
+ const miss=ends.map(f=>Math.hypot(f[7]*1000-trial[13],f[8]*1000-trial[14]).toFixed(1))
+ const errors=[4,2,3].map(exp=>trials.filter(t=>t[1]===exp&&t[2]===trial[2]))
+ const first=Math.min(...runs.map(r=>r[0][0])),lastTime=Math.max(...ends.map(r=>r[0]))+110
  const mount=useRef<HTMLDivElement>(null), clock=useRef(200), play=useRef(false)
  const [time,set]=useState(200),[playing,toggle]=useState(false),[fail,error]=useState(false)
- const [mode,select]=useState(3), [zoom,focus]=useState(false)
  const view=useRef({mode,zoom})
  view.current={mode,zoom}
- function startRun(){clock.current=-359;play.current=true;toggle(true)}
+ function startRun(){clock.current=first;play.current=true;toggle(true)}
+ function place(i:number){
+  pick(i);focus(false);clock.current=Math.min(...[0,4,8].map(k=>bank[k+i][0][0]));set(clock.current);toggle(true);play.current=true
+ }
  function pause(){play.current=false;toggle(false)}
  function seek(t:number){pause();clock.current=t;set(t)}
  useEffect(()=>{
@@ -64,26 +75,43 @@ export function Swing(){
    rod(parent,[0,0,0],[0,0,.108],.041,black)
 
    const jaws=[-1,1].map(()=>{const j=new T.Group();parent.add(j);rod(j,[0,0,.103],[0,0,.17],.009,black);return j})
-   const colors=[0x0f7666,0x6957bc,0xda460c]
-   const target=new V(1.45,0,.15)
-   const cup=new T.Mesh(new T.CylinderGeometry(.046,.032,.13,64,1,true),new T.MeshStandardMaterial({color:0x2b8174,transparent:true,opacity:.37,side:T.DoubleSide,depthWrite:false}))
-   cup.rotation.x=pi/2;cup.position.set(1.45,0,.085);scene.add(cup)
-   function ring(r:number,z:number,width:number,color:number){
-    const band=new T.Mesh(new T.TorusGeometry(r,width,12,80),new T.MeshStandardMaterial({color}))
-    band.position.set(1.45,0,z);scene.add(band)
-   }
-   ring(.046,.15,.0027,0x143e34);ring(.032,.02,.002,0x143e34)
-   ring(.097,.005,.003,0x679d89);ring(.14,.005,.001,0x679d89)
-   rod(scene,[1.45,0,.003],[1.45,0,.019],.034,0x143e34)
-   rod(scene,[0,0,0],[0,0,.035],.18,black)
-   const grid=new T.GridHelper(3.4,34,0x9caea3,0xcdd6cd)
-   grid.rotation.x=pi/2;grid.position.x=.62;scene.add(grid)
+   const colors=[0x1d594c,0x605487,0xba471e]
+   const target=new V(trial[13]/1000,trial[14]/1000,.9+trial[15]/1000)
+   const vessels=cups.map((c,i)=>{
+    const group=new T.Group()
+    group.position.set(c[13]/1000,c[14]/1000,.9+c[15]/1000)
+    scene.add(group)
+    const cup=new T.Mesh(new T.CylinderGeometry(.046,.032,.13,64,1,true),new T.MeshStandardMaterial({color:i===which?0x47786c:0x959e95,transparent:true,opacity:i===which?.42:.2,side:T.DoubleSide,depthWrite:false}))
+    cup.rotation.x=pi/2;cup.position.z=-.065;group.add(cup)
+    for(const [r,z] of [[.046,0],[.032,-.13]]){
+     const band=new T.Mesh(new T.TorusGeometry(r,.0024,12,80),new T.MeshStandardMaterial({color:i===which?0x143e34:0x89948b}))
+     band.position.z=z;group.add(band)
+    }
+    rod(group,[0,0,-.135],[0,0,-.13],.033,i===which?0x143e34:0x859188)
+    return group
+   })
+   const dots=errors.map((rows,i)=>rows.map(row=>{
+    const dot=new T.Mesh(new T.SphereGeometry(.0029,16,12),new T.MeshStandardMaterial({color:colors[i]}))
+    dot.position.copy(target).add(new V(row[16]/1000,row[17]/1000,.003));scene.add(dot)
+    return dot
+   }))
+   rod(scene,[0,0,-.16],[0,0,.035],.18,black)
+   const grid=new T.GridHelper(3.4,34,0xb0b6ac,0xdce0d7)
+   grid.rotation.x=pi/2;grid.position.set(.62,0,-.165);scene.add(grid)
+   const floor=new T.Mesh(new T.PlaneGeometry(3.4,3.4),new T.ShadowMaterial({opacity:.15}))
+   floor.position.set(.62,0,-.166);floor.receiveShadow=true;scene.add(floor)
+   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+   light.castShadow=true;light.shadow.mapSize.set(1024,1024)
+   Object.assign(light.shadow.camera,{left:-2,right:2,top:2,bottom:-2,near:.1,far:10})
+   light.shadow.camera.updateProjectionMatrix()
+   root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=true})
+   vessels.forEach(v=>v.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=true}))
    const paths=runs.map((frames,i)=>{
     const points=frames.filter(f=>f[0]>=-8).map(f=>new V(...f.slice(7)))
     const trail=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),100,.0028,8,false),new T.MeshBasicMaterial({color:colors[i],transparent:true}))
     const ball=new T.Mesh(new T.SphereGeometry(.02,32,20),new T.MeshStandardMaterial({color:colors[i],roughness:.65}))
-    const mark=new T.Mesh(new T.SphereGeometry(.0021,20,12),new T.MeshBasicMaterial({color:colors[i]}))
-    mark.position.copy(points[points.length-1]);mark.position.z=.15
+    const mark=new T.Mesh(new T.TorusGeometry(.004,.0009,10,32),new T.MeshBasicMaterial({color:colors[i]}))
+    mark.position.copy(points[points.length-1]);mark.position.z=target.z
     scene.add(trail,ball,mark)
     return {trail,ball,mark}
    })
@@ -94,12 +122,19 @@ export function Swing(){
     const a=frames[k-1],b=frames[k],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])))
     return a.map((v,j)=>v+u*(b[j]-v))
    }
-   let yaw=.28,start=0,angle=0,dirty=true,visible=true
+   let yaw=-.41,start=0,angle=0,dirty=true,visible=true
    el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);start=e.clientX;angle=yaw}
    el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId)){yaw=angle+(e.clientX-start)*.009;dirty=true}}
+   el.onpointerup=e=>{
+    if(Math.abs(e.clientX-start)>5||view.current.zoom)return
+    const rect=el.getBoundingClientRect(),ray=new T.Raycaster()
+    ray.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),cam)
+    const hit=ray.intersectObjects(vessels,true)[0]
+    if(hit){const idx=vessels.findIndex(v=>v===hit.object.parent);if(idx>=0)place(idx)}
+   }
    const size=new ResizeObserver(()=>{
     const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return
-    renderer.setSize(w,h);cam.top=Math.max(.79,1.1*h/w);cam.bottom=-cam.top;cam.right=cam.top*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();dirty=true
+    renderer.setSize(w,h);cam.top=Math.max(.96,1.12*h/w);cam.bottom=-cam.top;cam.right=cam.top*w/h;cam.left=-cam.right;cam.updateProjectionMatrix();dirty=true
    });size.observe(el)
    const eye=new IntersectionObserver(([e])=>{visible=e.isIntersecting;dirty=true});eye.observe(el)
    let last=performance.now(),drawn=-999,previous=-1,close=false
@@ -108,15 +143,17 @@ export function Swing(){
     const dt=Math.max(0,Math.min(now-last,60));last=now
     if(!visible)return
     const {mode,zoom}=view.current
-    if(play.current){clock.current=Math.min(660,clock.current+dt*.27);set(Math.round(clock.current));if(clock.current>=660)pause()}
+    if(play.current){clock.current=Math.min(lastTime,clock.current+dt*.27);set(Math.round(clock.current));if(clock.current>=lastTime)pause()}
     if(!dirty&&drawn===clock.current&&previous===mode&&close===zoom)return
     previous=mode;close=zoom;drawn=clock.current;dirty=false
+    vessels.forEach((v,i)=>v.visible=!zoom||i===which)
+    dots.forEach((list,i)=>list.forEach(dot=>dot.visible=zoom&&(mode===3||mode===i)))
     const arm=sample(mode===3?2:mode,drawn)
     joints.forEach((j,k)=>j.rotation.z=arm[k+1])
     jaws.forEach((j,k)=>j.position.x=(k?1:-1)*(.028+.013*Math.max(0,Math.min(1,drawn/65))))
     paths.forEach(({trail,ball,mark},i)=>{
      const active=mode===3||i===mode
-     trail.visible=active;trail.material.opacity=zoom?.38:.8
+     trail.visible=active&&!zoom;trail.material.opacity=zoom?.38:.8
      ball.visible=active&&(drawn>=0||mode===i||mode===3&&i===2)
      mark.visible=active&&zoom
      const f=sample(i,drawn)
@@ -126,25 +163,28 @@ export function Swing(){
      ball.position.z-=Math.min(.11,dt*4)
      if(zoom&&dt>.03)ball.visible=false
     })
-    const centre=zoom?target:new V(.695,0,.61)
+    const centre=zoom?target:new V(.58,0,.59)
     cam.zoom=zoom?Math.min(cam.top,cam.right)/.085:1
-    cam.position.set(3*Math.sin(yaw),-3*Math.cos(yaw),zoom?18:1.04).add(centre)
+    cam.position.set(3*Math.sin(yaw),-3*Math.cos(yaw),zoom?18:1.87).add(centre)
     cam.lookAt(centre);cam.updateProjectionMatrix()
     renderer.render(scene,cam)
    })
-   dispose=()=>{renderer.setAnimationLoop(null);eye.disconnect();size.disconnect();scene.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.GridHelper){o.geometry.dispose();o.material.dispose()}});renderer.dispose();renderer.domElement.remove();el.onpointerdown=el.onpointermove=null}
+   dispose=()=>{renderer.setAnimationLoop(null);eye.disconnect();size.disconnect();scene.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.GridHelper){o.geometry.dispose();o.material.dispose()}});light.shadow.dispose();renderer.dispose();renderer.domElement.remove();el.onpointerup=el.onpointerdown=el.onpointermove=null}
   }).catch(()=>{if(!dead)error(true)})
   return ()=>{dead=true;dispose()}
- },[])
+ },[which])
  if(fail)return <img src={new URL('./lab.webp',import.meta.url).href} alt="UR7e and the hexagonal target board"/>
  return <div className="viewer">
+  <div className="cupRow">{cups.map((c,i)=><button key={i} aria-pressed={which===i} onClick={()=>place(i)}>{c[2]}</button>)}<button onClick={()=>place((which+1+Math.floor(Math.random()*3))%4)}>Random cup</button></div>
   <div className="simTabs">{[...labels,'Overlay'].map((n,i)=><button key={n} aria-pressed={mode===i} onClick={()=>{select(i);startRun()}}>{n}</button>)}</div>
-  <div className="canvas" ref={mount} aria-label="MuJoCo replay at 1.45 metres. Drag to rotate."/>
-  <div className="simScores">{labels.map((n,i)=><span key={n}>{n} <b>{miss[i]} mm</b></span>)}</div>
-  <div className="controls"><button onClick={()=>{if(playing)return pause();if(clock.current>=660)return startRun();play.current=true;toggle(true)}}>{playing?'Pause':time>=660?'Replay':'Play'}</button>
-  <input type="range" min="-359" max="660" aria-label="Milliseconds relative to simulated separation" value={time} onChange={e=>seek(+e.target.value)}/>
+  <div className="canvas" ref={mount} aria-label={"MuJoCo replay at "+trial[2]+". Drag to rotate."}/>
+  <div className="cupData">{trial[2]} · XYZ ({trial[13]}, {trial[14]}, {trial[15]}) mm · {zoom?'Hardware mean miss':'Simulated miss'}</div>
+  <div className="simScores">{labels.map((n,i)=><span key={n}>{n} <b>{zoom?(errors[i].reduce((a,r)=>a+r[9],0)/errors[i].length).toFixed(1):miss[i]} mm</b></span>)}</div>
+  <div className="controls"><button onClick={()=>{if(zoom)focus(false);if(playing)return pause();if(clock.current>=lastTime)return startRun();play.current=true;toggle(true)}}>{playing?'Pause':time>=lastTime?'Replay':'Play'}</button>
+  <input type="range" min={first} max={lastTime} aria-label="Milliseconds relative to simulated separation" value={time} onChange={e=>{focus(false);seek(+e.target.value)}}/>
   <output>{time>0?'+':''}{time} ms</output></div>
-  <button className="cue" onClick={()=>{focus(!zoom);seek(zoom?190:660)}}>{zoom?'See full swing':'Inspect the rim'}</button> · Drag to rotate
-  <div className="simNote">MuJoCo · One throw per controller · Simulated miss at 1.45 m</div>
+  <button className="cue" onClick={()=>{focus(!zoom);seek(zoom?190:lastTime)}}>{zoom?'See full swing':'See measured spread'}</button> · Drag to rotate
+  {inspect&&<button className="cue" onClick={()=>{pause();inspect(trial[2])}}>View {trial[2]} footage ↓</button>}
+  <div className="simNote">{zoom?'Solid dots show recorded board offsets. Rings show simulated crossings.':'MuJoCo replay · Separation at 0 ms'}</div>
  </div>
 }

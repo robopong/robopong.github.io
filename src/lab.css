@@ -1,0 +1,47 @@
+.throwLab,.study{margin:32px 0;font-size:17px;line-height:1.45;color:#142b25}
+.labMenu,.labLegend,.playback,.shotTitle,.trialList button,.cupRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.labMenu,.shotTitle,.trialList button{justify-content:space-between}
+.throwLab button,.throwLab select,.opening .viewer .cupRow button:not(.cue){font:inherit;letter-spacing:0;background:#fffef8;color:#153d33;border:1px solid #ced5ce;padding:8px 13px;border-radius:24px;cursor:pointer}
+.throwLab button:hover,.throwLab button[aria-pressed=true],.opening .viewer .cupRow button[aria-pressed=true]:not(.cue){background:#163e35;color:white}
+.labMenu strong{margin-left:auto}
+.labGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;margin:18px 0}
+.boardView{width:100%;border-radius:18px;display:block}
+.boardView circle[fill^="#"]{cursor:pointer}
+.boardView circle[fill^="#"]:hover{stroke-width:5}
+.labLegend{justify-content:center;margin:12px auto;font-size:14px}
+.labLegend b,.trialList b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.trialList{max-height:420px;overflow-y:auto;overscroll-behavior:contain;padding:0 6px 10px 0}
+.trialList button{display:grid;grid-template-columns:1fr 44px 86px;font-size:15px;text-align:left;border-radius:8px;width:100%;margin:4px 0;padding:12px}
+.trialList span:last-child{text-align:right}
+.flight .throwLab p,.report .throwLab p{font-size:16px;line-height:1.5}
+.labGrid h3{margin:0;font-size:26px}
+.throwLab dialog{padding:0;border:none;border-radius:20px;width:min(455px,96vw);max-height:94svh;color:inherit;background:#f6f6f0;overscroll-behavior:contain}
+.throwLab dialog::backdrop{background:#0c211ec4;backdrop-filter:blur(6px)}
+.inside{padding:16px}
+.throwLab dialog button{font-size:14px}
+.shotTitle,.playback,.values{margin:12px 0}
+.playback input{flex:1;min-width:70px;accent-color:#be491b}
+.evidence svg{display:block;width:min(100%,45svh);margin:auto;border-radius:12px;overflow:hidden}
+.values,.evidence label{font-size:14px;line-height:1.6}
+.values strong{font-size:22px}
+.setup{position:relative}
+.setup img{width:100%;border-radius:16px;display:block}
+.setup span{position:absolute;color:white;background:#163e35;border:2px solid white;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;transform:translate(-50%,-50%)}
+.study ol{padding-left:24px}.study li{margin:1em 0}
+.cupRow{justify-content:center;gap:5px;margin:7px auto}
+.viewer .cupRow button:not(.cue){font-size:14px}
+.viewer .canvas{height:clamp(285px,42vh,590px)}
+.opening .viewer .simScores{font-size:14px}
+.viewer .simScores span:first-child:before{background:#1d594c}
+.viewer .simScores span:nth-child(2):before{background:#605487}
+.viewer .simScores span:nth-child(3):before{background:#ba471e}
+.cupData{font-size:13px;line-height:1.45;color:#35463e}
+@media(max-width:760px){
+ .labGrid{grid-template-columns:1fr;gap:10px}.trialList{max-height:235px}
+ .trialList button{font-size:13px;padding:10px 6px;grid-template-columns:1fr 35px 78px}
+ .throwLab select,.throwLab button{font-size:14px}
+ .opening .viewer .cupRow button:not(.cue){font-size:12px;padding:6px 9px}
+ .labMenu{gap:4px}.labMenu strong{font-size:14px}
+ .viewer .canvas{height:260px}
+}
+.viewer .canvas{mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent)}#boardLab{scroll-margin-top:22px}.opening .viewer .cue{margin-inline:4px}.opening .viewer .simNote{font-size:12px}
